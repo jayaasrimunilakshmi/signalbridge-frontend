@@ -4,6 +4,20 @@ import { CheckCircle2, MailCheck, AlertCircle } from 'lucide-react';
 import { authService } from '../../services/authService';
 import { extractApiErrorMessage } from '../../config/apiConfig';
 
+function normalizeSubmittedToken(raw) {
+  const val = String(raw || '').trim();
+  if (!val) return '';
+  if (/^https?:\/\//i.test(val)) {
+    try {
+      const parsed = new URL(val);
+      return (parsed.searchParams.get('token') || '').trim() || val;
+    } catch {
+      return val;
+    }
+  }
+  return val;
+}
+
 // Deduplicates auto-verification across React 18 StrictMode double-mounts in dev
 const verificationRequests = new Map();
 
@@ -59,10 +73,11 @@ export default function VerifyEmail() {
 
   const handleManualVerify = async (e) => {
     e.preventDefault();
-    if (!token.trim()) return;
+    const cleaned = normalizeSubmittedToken(token);
+    if (!cleaned) return;
     setLoading(true);
     try {
-      await authService.verifyEmail(token.trim());
+      await authService.verifyEmail(cleaned);
       setStatus({ type: 'success', message: 'Your email has been verified! You can now sign in.' });
     } catch (err) {
       setStatus({
