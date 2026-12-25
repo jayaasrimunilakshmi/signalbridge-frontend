@@ -5,9 +5,12 @@ import { requestService } from '../../services/requestService';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { EmptyState } from '../../components/common/EmptyState';
+import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function MyRequests() {
   const { t } = useLanguage();
+  const toast = useToast();
   const [requests, setRequests] = useState([]);
   const [statusFilter, setStatusFilter] = useState('');
   const [loading, setLoading] = useState(true);
@@ -36,9 +39,12 @@ export default function MyRequests() {
   const handleCancel = async (requestId) => {
     try {
       await requestService.cancel(requestId);
+      toast.info('Emergency request cancelled.');
       load();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to cancel request.');
+      const msg = err?.response?.data?.message || 'Unable to cancel request.';
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -50,9 +56,12 @@ export default function MyRequests() {
         approximateLocation: editing.approximateLocation,
       });
       setEditing(null);
+      toast.success('Request details updated.');
       load();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to update request.');
+      const msg = err?.response?.data?.message || 'Unable to update request.';
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -132,11 +141,7 @@ export default function MyRequests() {
       )}
 
       {loading ? (
-        <div className="space-y-3">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="h-28 animate-pulse rounded-2xl bg-slate-200" />
-          ))}
-        </div>
+        <CardListSkeleton count={3} />
       ) : requests.length === 0 ? (
         <EmptyState
           icon={ClipboardList}

@@ -14,32 +14,38 @@ import { adminService } from '../../services/adminService';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { RequestMap } from '../../components/maps/RequestMap';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { KpiCard, CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function AdminDashboard() {
   const { t } = useLanguage();
+  const toast = useToast();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (showNotice = false) => {
     setLoading(true);
     setError('');
     try {
       const res = await adminService.getOverview();
       setData(res);
+      if (showNotice) toast.info('Coordinator metrics refreshed.');
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to load command center overview.');
+      const msg = err?.response?.data?.message || 'Unable to load command center overview.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   if (loading && !data) {
-    return <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />;
+    return <CardListSkeleton count={6} columns={3} />;
   }
 
   const totals = data?.totals || {};
@@ -61,7 +67,7 @@ export default function AdminDashboard() {
         </div>
         <button
           type="button"
-          onClick={load}
+          onClick={() => load(true)}
           className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/20"
         >
           <RefreshCw className="h-4 w-4" /> Refresh Metrics
@@ -76,31 +82,18 @@ export default function AdminDashboard() {
 
       {/* 6 Primary Real KPI Cards */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase text-sb-muted">Total Requests</p>
-          <p className="mt-1.5 text-2xl font-extrabold text-sb-navy">{totals.totalRequests ?? 0}</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase text-sb-muted">Critical Requests</p>
-          <p className="mt-1.5 text-2xl font-extrabold text-sb-red">{totals.criticalRequests ?? 0}</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase text-sb-muted">Pending Requests</p>
-          <p className="mt-1.5 text-2xl font-extrabold text-sb-amber">{totals.pendingRequests ?? 0}</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase text-sb-muted">Active Volunteers</p>
-          <p className="mt-1.5 text-2xl font-extrabold text-sb-blue">{totals.activeVolunteers ?? 0}</p>
-          <p className="text-[11px] text-sb-muted">{totals.verifiedVolunteers ?? 0} verified</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase text-sb-muted">Available Resources</p>
-          <p className="mt-1.5 text-2xl font-extrabold text-sb-navy">{totals.availableResources ?? 0}</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase text-sb-muted">Completed Ops</p>
-          <p className="mt-1.5 text-2xl font-extrabold text-sb-success">{totals.completedRequests ?? 0}</p>
-        </div>
+        <KpiCard label="Total Requests" value={totals.totalRequests ?? 0} loading={loading} accentClass="text-sb-navy" />
+        <KpiCard label="Critical Requests" value={totals.criticalRequests ?? 0} loading={loading} accentClass="text-sb-red" />
+        <KpiCard label="Pending Requests" value={totals.pendingRequests ?? 0} loading={loading} accentClass="text-sb-amber" />
+        <KpiCard
+          label="Active Volunteers"
+          value={totals.activeVolunteers ?? 0}
+          loading={loading}
+          accentClass="text-sb-blue"
+          sublabel={`${totals.verifiedVolunteers ?? 0} verified`}
+        />
+        <KpiCard label="Available Resources" value={totals.availableResources ?? 0} loading={loading} accentClass="text-sb-navy" />
+        <KpiCard label="Completed Ops" value={totals.completedRequests ?? 0} loading={loading} accentClass="text-sb-success" />
       </div>
 
       {/* Emergency Activity Chart & QR Sync / AWS Monitoring */}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Info, MapPin, RefreshCw, TrendingUp } from 'lucide-react';
 import { syncService } from '../../services/syncService';
+import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
 
 export default function Predictions() {
   const [data, setData] = useState(null);
@@ -18,7 +19,7 @@ export default function Predictions() {
     load();
   }, []);
 
-  if (loading && !data) return <div className="h-56 animate-pulse rounded-2xl bg-slate-200" />;
+  if (loading && !data) return <CardListSkeleton count={4} columns={2} />;
 
   const win = data?.dataWindow || {};
 

@@ -14,10 +14,13 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { volunteerService } from '../../services/volunteerService';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { KpiCard } from '../../components/common/DashboardPrimitives';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function VolunteerDashboard() {
   const { user, setUser } = useAuth();
   const { t } = useLanguage();
+  const toast = useToast();
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [savingAvail, setSavingAvail] = useState(false);
@@ -47,6 +50,9 @@ export default function VolunteerDashboard() {
         volunteerAvailability: nextAvail,
       });
       if (updatedUser) setUser(updatedUser);
+      toast.success(`Availability updated to ${nextAvail}.`);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Unable to update availability.');
     } finally {
       setSavingAvail(false);
     }
@@ -128,39 +134,17 @@ export default function VolunteerDashboard() {
 
       {/* Real DB KPIs */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Total Assigned</p>
-          <p className="mt-1.5 text-3xl font-extrabold text-sb-navy">
-            {loading ? '—' : totals.totalAssignedTasks}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Pending Accept</p>
-          <p className="mt-1.5 text-3xl font-extrabold text-sb-amber">
-            {loading ? '—' : totals.pendingTasks}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Active Tasks</p>
-          <p className="mt-1.5 text-3xl font-extrabold text-sb-blue">
-            {loading ? '—' : totals.activeTasks}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Completed Tasks</p>
-          <p className="mt-1.5 text-3xl font-extrabold text-sb-success">
-            {loading ? '—' : totals.completedTasks}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Resources Contributed</p>
-          <p className="mt-1.5 text-3xl font-extrabold text-sb-navy">
-            {loading ? '—' : totals.resourceContributions}
-          </p>
-          <p className="text-[11px] text-sb-muted">
-            {totals.approvedResourceContributions} approved
-          </p>
-        </div>
+        <KpiCard label="Total Assigned" value={totals.totalAssignedTasks} loading={loading} accentClass="text-sb-navy" />
+        <KpiCard label="Pending Accept" value={totals.pendingTasks} loading={loading} accentClass="text-sb-amber" />
+        <KpiCard label="Active Tasks" value={totals.activeTasks} loading={loading} accentClass="text-sb-blue" />
+        <KpiCard label="Completed Tasks" value={totals.completedTasks} loading={loading} accentClass="text-sb-success" />
+        <KpiCard
+          label="Resources Contributed"
+          value={totals.resourceContributions}
+          loading={loading}
+          accentClass="text-sb-navy"
+          sublabel={`${totals.approvedResourceContributions} approved`}
+        />
       </div>
 
       {/* Recent Assignments, Resource Contribution, History, Alerts */}

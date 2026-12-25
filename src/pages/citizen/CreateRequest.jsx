@@ -21,6 +21,7 @@ import { useNetwork } from '../../contexts/NetworkContext';
 import { requestService } from '../../services/requestService';
 import { saveOfflineRequest } from '../../offline/requestQueue';
 import { QRGeneratorPanel } from '../../components/qr/QRGeneratorPanel';
+import { useToast } from '../../contexts/ToastContext';
 
 const CATEGORIES = [
   { id: 'food', icon: Utensils },
@@ -34,6 +35,7 @@ export default function CreateRequest() {
   const { user } = useAuth();
   const { t } = useLanguage();
   const { isOnline, refreshPendingCount } = useNetwork();
+  const toast = useToast();
 
   const [coords, setCoords] = useState(null);
   const [geoMessage, setGeoMessage] = useState('');
@@ -146,6 +148,7 @@ export default function CreateRequest() {
     await refreshPendingCount();
     setCreatedRecord(offlineRecord);
     setModeUsed('offline');
+    toast.success('Emergency request saved offline in IndexedDB with QR code.');
   };
 
   const onSubmitOnline = async (values) => {
@@ -175,6 +178,7 @@ export default function CreateRequest() {
       }
       setCreatedRecord(created);
       setModeUsed('online');
+      toast.success('Emergency request submitted to coordinators.');
     } catch (err) {
       // If network drops mid-submit, safely fall back to IndexedDB
       if (!err.response) {

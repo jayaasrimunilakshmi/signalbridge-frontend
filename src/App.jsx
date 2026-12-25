@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { NetworkProvider } from './contexts/NetworkContext';
+import { ToastProvider } from './contexts/ToastContext';
 import { PublicLayout } from './layouts/PublicLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { ProtectedRoute } from './routes/ProtectedRoute';
@@ -75,9 +76,10 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <LanguageProvider>
-        <AuthProvider>
-          <NetworkProvider>
-            <BrowserRouter>
+        <ToastProvider>
+          <AuthProvider>
+            <NetworkProvider>
+              <BrowserRouter>
               <Routes>
                 {/* Public Routes */}
                 <Route element={<PublicLayout />}>
@@ -174,7 +176,8 @@ export default function App() {
             </BrowserRouter>
           </NetworkProvider>
         </AuthProvider>
-      </LanguageProvider>
-    </MotionConfig>
+      </ToastProvider>
+    </LanguageProvider>
+  </MotionConfig>
   );
 }

@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, MapPin, ShieldCheck, UserCheck } from 'lucide-react';
 import { syncService } from '../../services/syncService';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function SmartDispatch() {
+  const toast = useToast();
   const [data, setData] = useState(null);
   const [notes, setNotes] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -39,11 +41,15 @@ export default function SmartDispatch() {
         volunteerId,
         notes: notes.trim() || 'Dispatched via Smart Dispatch recommendation.',
       });
-      setFeedback(`Coordinator confirmed assignment of ${volunteerName} to request ${data.selectedRequest.requestId.slice(0, 8)}...`);
+      const okMsg = `Coordinator confirmed assignment of ${volunteerName} to request ${data.selectedRequest.requestId.slice(0, 8)}...`;
+      setFeedback(okMsg);
+      toast.success(okMsg);
       setNotes('');
       await load('');
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to assign volunteer.');
+      const msg = err?.response?.data?.message || 'Unable to assign volunteer.';
+      setError(msg);
+      toast.error(msg);
     }
   };
 

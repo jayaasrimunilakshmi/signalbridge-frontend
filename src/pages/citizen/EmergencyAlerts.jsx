@@ -4,9 +4,11 @@ import { syncService } from '../../services/syncService';
 import { useAuth } from '../../contexts/AuthContext';
 import { cacheEmergencyAlerts, getCachedEmergencyAlerts } from '../../offline/requestQueue';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function EmergencyAlerts() {
   const { user } = useAuth();
+  const toast = useToast();
   const [zoneFilter, setZoneFilter] = useState('');
   const [alerts, setAlerts] = useState([]);
   const [shelters, setShelters] = useState([]);
@@ -86,9 +88,12 @@ export default function EmergencyAlerts() {
       setMessage('');
       setZone('');
       setPublishMsg('Official emergency alert published.');
+      toast.success('Official emergency alert published.');
       load();
     } catch (err) {
-      setPublishError(err?.response?.data?.message || 'Unable to publish official alert.');
+      const msg = err?.response?.data?.message || 'Unable to publish official alert.';
+      setPublishError(msg);
+      toast.error(msg);
     }
   };
 
@@ -96,9 +101,12 @@ export default function EmergencyAlerts() {
     setPublishError('');
     try {
       await syncService.deactivateAlert(alertId);
+      toast.info('Alert deactivated.');
       load();
     } catch (err) {
-      setPublishError(err?.response?.data?.message || 'Unable to deactivate alert.');
+      const msg = err?.response?.data?.message || 'Unable to deactivate alert.';
+      setPublishError(msg);
+      toast.error(msg);
     }
   };
 

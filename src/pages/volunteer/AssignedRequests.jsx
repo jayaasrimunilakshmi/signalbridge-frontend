@@ -4,9 +4,12 @@ import { syncService } from '../../services/syncService';
 import { useAuth } from '../../contexts/AuthContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { EmptyState } from '../../components/common/EmptyState';
+import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function AssignedRequests() {
   const { user } = useAuth();
+  const toast = useToast();
   const [tasks, setTasks] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -31,9 +34,12 @@ export default function AssignedRequests() {
     setError('');
     try {
       await syncService.updateAssignmentStatus(assignmentId, { assignmentStatus });
+      toast.success(`Task marked ${assignmentStatus.replace('_', ' ')}.`);
       load();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to update task status.');
+      const msg = err?.response?.data?.message || 'Unable to update task status.';
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -51,7 +57,7 @@ export default function AssignedRequests() {
       )}
 
       {loading ? (
-        <div className="h-40 animate-pulse rounded-2xl bg-slate-200" />
+        <CardListSkeleton count={3} />
       ) : tasks.length === 0 ? (
         <EmptyState
           icon={ClipboardList}

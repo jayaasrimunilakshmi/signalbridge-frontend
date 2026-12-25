@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
   BarChart3,
@@ -28,6 +28,8 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { Navbar } from '../components/navigation/Navbar';
+import { OfflineBanner } from '../components/common/OfflineBanner';
+import { PageTransition } from '../components/common/PageTransition';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -35,6 +37,7 @@ export function DashboardLayout() {
   const { user, logout } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLogout = async () => {
     await logout();
@@ -94,6 +97,7 @@ export function DashboardLayout() {
   return (
     <div className="flex min-h-screen w-full flex-col bg-sb-bg text-sb-text">
       <Navbar />
+      <OfflineBanner />
       <div className="flex w-full flex-1 flex-col gap-3 px-2 py-3 sm:px-3 lg:flex-row">
         <aside className="w-full shrink-0 lg:w-64">
           <div className="sticky top-20 rounded-2xl border border-slate-200 bg-white p-3 shadow-card">
@@ -141,7 +145,9 @@ export function DashboardLayout() {
         </aside>
 
         <main className="min-w-0 flex-1">
-          <Outlet />
+          <PageTransition routeKey={location.pathname}>
+            <Outlet />
+          </PageTransition>
         </main>
       </div>
     </div>

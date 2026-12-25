@@ -16,10 +16,12 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { EmptyState } from '../../components/common/EmptyState';
 import { QRGeneratorPanel } from '../../components/qr/QRGeneratorPanel';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function OfflineRequests() {
   const { t } = useLanguage();
   const { user } = useAuth();
+  const toast = useToast();
   const { isOnline, syncing, triggerSync, lastSyncSummary, lastSyncError, refreshPendingCount } =
     useNetwork();
 
@@ -44,6 +46,7 @@ export default function OfflineRequests() {
   const handleDelete = async (requestId) => {
     await removeOfflineRequest(requestId);
     if (selectedForQr?.requestId === requestId) setSelectedForQr(null);
+    toast.info('Removed offline request from device storage.');
     await load();
   };
 

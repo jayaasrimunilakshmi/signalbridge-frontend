@@ -1,8 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ShieldCheck, UserX } from 'lucide-react';
+import { ShieldCheck, Users, UserX } from 'lucide-react';
 import { syncService } from '../../services/syncService';
+import { EmptyState } from '../../components/common/EmptyState';
+import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function VolunteerManagement() {
+  const toast = useToast();
   const [volunteers, setVolunteers] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -11,18 +15,25 @@ export default function VolunteerManagement() {
     try {
       const data = await syncService.listVolunteers();
       setVolunteers(data?.items || []);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Unable to load volunteers.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   const handleVerify = async (id, volunteerStatus) => {
-    await syncService.verifyVolunteer(id, volunteerStatus);
-    load();
+    try {
+      await syncService.verifyVolunteer(id, volunteerStatus);
+      toast.success(`Volunteer status updated to ${volunteerStatus}.`);
+      load();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Unable to update volunteer status.');
+    }
   };
 
   return (
@@ -35,7 +46,13 @@ export default function VolunteerManagement() {
       </div>
 
       {loading ? (
-        <div className="h-36 animate-pulse rounded-2xl bg-slate-200" />
+        <CardListSkeleton count={3} />
+      ) : volunteers.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="No volunteers registered yet"
+          description="Registered volunteer accounts will appear here for verification."
+        />
       ) : (
         <div className="space-y-3">
           {volunteers.map((vol) => (

@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { getPendingSyncCount } from '../offline/requestQueue';
 import { syncPendingOfflineRequests } from '../offline/syncEngine';
 import { useAuth } from './AuthContext';
+import { useToast } from './ToastContext';
 
 const NetworkContext = createContext(null);
 
@@ -12,6 +13,7 @@ export function NetworkProvider({ children }) {
   const [lastSyncSummary, setLastSyncSummary] = useState(null);
   const [lastSyncError, setLastSyncError] = useState('');
   const { user } = useAuth();
+  const toast = useToast();
   const autoSyncedSignatureRef = useRef('');
 
   const refreshPendingCount = useCallback(async () => {
@@ -35,14 +37,21 @@ export function NetworkProvider({ children }) {
         timestamp: new Date().toISOString(),
       });
       await refreshPendingCount();
+      if (result.summary.total > 0) {
+        toast.success(
+          `Sync complete: ${result.summary.synced} synced, ${result.summary.duplicate} duplicate(s).`
+        );
+      }
       return result;
     } catch (err) {
-      setLastSyncError(err?.response?.data?.message || err.message || 'Synchronization failed.');
+      const msg = err?.response?.data?.message || err.message || 'Synchronization failed.';
+      setLastSyncError(msg);
+      toast.error(msg);
       return null;
     } finally {
       setSyncing(false);
     }
-  }, [user, syncing, refreshPendingCount]);
+  }, [user, syncing, refreshPendingCount, toast]);
 
   useEffect(() => {
     refreshPendingCount();
@@ -53,10 +62,12 @@ export function NetworkProvider({ children }) {
       setIsOnline(true);
       autoSyncedSignatureRef.current = '';
       refreshPendingCount();
+      toast.info('Back online — connection restored.');
     };
     const onOffline = () => {
       setIsOnline(false);
       autoSyncedSignatureRef.current = '';
+      toast.warning('You are offline. Requests will be saved locally in IndexedDB.');
     };
 
     window.addEventListener('online', onOnline);
@@ -65,7 +76,7 @@ export function NetworkProvider({ children }) {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
     };
-  }, [refreshPendingCount]);
+  }, [refreshPendingCount, toast]);
 
   // Auto-sync once per online+user+pendingCount state so failed items never loop infinitely
   useEffect(() => {

@@ -18,11 +18,14 @@ import { useNetwork } from '../../contexts/NetworkContext';
 import { citizenService } from '../../services/citizenService';
 import { getRelayOverview } from '../../offline/requestQueue';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { KpiCard } from '../../components/common/DashboardPrimitives';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function CitizenDashboard() {
   const { user } = useAuth();
   const { t } = useLanguage();
   const { isOnline, pendingCount, syncing, lastSyncSummary, triggerSync } = useNetwork();
+  const toast = useToast();
 
   const [summary, setSummary] = useState(null);
   const [relayInfo, setRelayInfo] = useState(null);
@@ -54,6 +57,7 @@ export default function CitizenDashboard() {
   const handleSync = async () => {
     await triggerSync();
     await loadData();
+    toast.info('Citizen queue refreshed.');
   };
 
   const totals = summary?.totals || {
@@ -128,28 +132,10 @@ export default function CitizenDashboard() {
 
       {/* Real KPI Summary Cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Total Requests</p>
-          <p className="mt-1.5 text-3xl font-extrabold text-sb-navy">
-            {loading ? '—' : totals.totalRequests}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Pending Requests</p>
-          <p className="mt-1.5 text-3xl font-extrabold text-sb-amber">
-            {loading ? '—' : totals.pendingRequests}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Completed Requests</p>
-          <p className="mt-1.5 text-3xl font-extrabold text-sb-success">
-            {loading ? '—' : totals.completedRequests}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Offline Saved Requests</p>
-          <p className="mt-1.5 text-3xl font-extrabold text-sb-blue">{offlineSavedCount}</p>
-        </div>
+        <KpiCard label="Total Requests" value={totals.totalRequests} loading={loading} accentClass="text-sb-navy" />
+        <KpiCard label="Pending Requests" value={totals.pendingRequests} loading={loading} accentClass="text-sb-amber" />
+        <KpiCard label="Completed Requests" value={totals.completedRequests} loading={loading} accentClass="text-sb-success" />
+        <KpiCard label="Offline Saved Requests" value={offlineSavedCount} loading={false} accentClass="text-sb-blue" />
       </div>
 
       {/* Offline Synchronization & QR Relay Status */}

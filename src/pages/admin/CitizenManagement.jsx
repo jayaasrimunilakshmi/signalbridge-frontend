@@ -2,8 +2,11 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Users } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import { EmptyState } from '../../components/common/EmptyState';
+import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function CitizenManagement() {
+  const toast = useToast();
   const [citizens, setCitizens] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -27,8 +30,13 @@ export default function CitizenManagement() {
 
   const toggleStatus = async (citizen) => {
     const next = citizen.accountStatus === 'suspended' ? 'active' : 'suspended';
-    await adminService.updateUserStatus(citizen.id, next);
-    load();
+    try {
+      await adminService.updateUserStatus(citizen.id, next);
+      toast.success(`Account status updated to ${next}.`);
+      load();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Unable to update citizen status.');
+    }
   };
 
   return (
@@ -47,7 +55,7 @@ export default function CitizenManagement() {
       )}
 
       {loading ? (
-        <div className="h-40 animate-pulse rounded-2xl bg-slate-200" />
+        <CardListSkeleton count={3} />
       ) : citizens.length === 0 ? (
         <EmptyState
           icon={Users}

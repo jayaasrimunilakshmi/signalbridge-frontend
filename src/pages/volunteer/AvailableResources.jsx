@@ -1,17 +1,22 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { PackagePlus } from 'lucide-react';
+import { Package, PackagePlus } from 'lucide-react';
 import { resourceFormSchema } from '../../validations/schemas';
 import { resourceService } from '../../services/resourceService';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { EmptyState } from '../../components/common/EmptyState';
+import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function AvailableResources() {
   const { user } = useAuth();
   const { t } = useLanguage();
+  const toast = useToast();
   const [resources, setResources] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
@@ -30,11 +35,14 @@ export default function AvailableResources() {
   });
 
   const load = useCallback(async () => {
+    setLoading(true);
     try {
       const data = await resourceService.listAll({ limit: 50 });
       setResources(data?.items || []);
     } catch {
       // ignore
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -47,11 +55,15 @@ export default function AvailableResources() {
     setMessage('');
     try {
       await resourceService.create(values);
-      setMessage('Resource submitted! It will become publicly visible once approved by a coordinator.');
+      const okMsg = 'Resource submitted! It will become publicly visible once approved by a coordinator.';
+      setMessage(okMsg);
+      toast.success(okMsg);
       reset();
       load();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to register resource.');
+      const msg = err?.response?.data?.message || 'Unable to register resource.';
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -164,26 +176,36 @@ export default function AvailableResources() {
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {resources.map((res) => (
-          <div key={res.resourceId} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase text-sb-navy">
-                {t(`categories.${res.category}`)}
-              </span>
-              <div className="flex gap-1.5">
-                <StatusBadge value={res.availabilityStatus} />
-                <StatusBadge value={res.verificationStatus} />
+      {loading ? (
+        <CardListSkeleton count={4} columns={2} />
+      ) : resources.length === 0 ? (
+        <EmptyState
+          icon={Package}
+          title="No resource listings yet"
+          description="Submitted shelter, water, food, and medical stock will appear here."
+        />
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {resources.map((res) => (
+            <div key={res.resourceId} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase text-sb-navy">
+                  {t(`categories.${res.category}`)}
+                </span>
+                <div className="flex gap-1.5">
+                  <StatusBadge value={res.availabilityStatus} />
+                  <StatusBadge value={res.verificationStatus} />
+                </div>
               </div>
+              <h3 className="mt-2 text-base font-bold text-sb-navy">{res.title}</h3>
+              <p className="text-sm font-semibold text-sb-blue">
+                {res.quantity} {res.unit}
+              </p>
+              <p className="mt-1 text-xs text-sb-muted">{res.approximateLocation}</p>
             </div>
-            <h3 className="mt-2 text-base font-bold text-sb-navy">{res.title}</h3>
-            <p className="text-sm font-semibold text-sb-blue">
-              {res.quantity} {res.unit}
-            </p>
-            <p className="mt-1 text-xs text-sb-muted">{res.approximateLocation}</p>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

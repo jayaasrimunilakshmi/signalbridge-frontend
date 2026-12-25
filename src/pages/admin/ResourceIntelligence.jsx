@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, MapPin, PackageCheck, RefreshCw } from 'lucide-react';
 import { resourceService } from '../../services/resourceService';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { CardListSkeleton, KpiCard } from '../../components/common/DashboardPrimitives';
 
 export default function ResourceIntelligence() {
   const [data, setData] = useState(null);
@@ -19,7 +20,7 @@ export default function ResourceIntelligence() {
     load();
   }, []);
 
-  if (loading && !data) return <div className="h-56 animate-pulse rounded-2xl bg-slate-200" />;
+  if (loading && !data) return <CardListSkeleton count={4} columns={2} />;
 
   const summary = data?.inventorySummary || {};
 
@@ -46,22 +47,10 @@ export default function ResourceIntelligence() {
 
       {/* Inventory Health Cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Available Resources</p>
-          <p className="mt-1 text-3xl font-extrabold text-sb-success">{summary.availableCount ?? 0}</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Low-Stock Resources</p>
-          <p className="mt-1 text-3xl font-extrabold text-sb-amber">{summary.lowStockCount ?? 0}</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Unavailable / Depleted</p>
-          <p className="mt-1 text-3xl font-extrabold text-sb-red">{summary.unavailableCount ?? 0}</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Open Demand Requests</p>
-          <p className="mt-1 text-3xl font-extrabold text-sb-blue">{summary.openDemandCount ?? 0}</p>
-        </div>
+        <KpiCard label="Available Resources" value={summary.availableCount ?? 0} accentClass="text-sb-success" />
+        <KpiCard label="Low-Stock Resources" value={summary.lowStockCount ?? 0} accentClass="text-sb-amber" />
+        <KpiCard label="Unavailable / Depleted" value={summary.unavailableCount ?? 0} accentClass="text-sb-red" />
+        <KpiCard label="Open Demand Requests" value={summary.openDemandCount ?? 0} accentClass="text-sb-blue" />
       </div>
 
       {/* Area Shortages */}

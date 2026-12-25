@@ -5,10 +5,14 @@ import { Check, Package, X } from 'lucide-react';
 import { resourceService } from '../../services/resourceService';
 import { resourceFormSchema } from '../../validations/schemas';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { EmptyState } from '../../components/common/EmptyState';
+import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function ResourceManagement() {
   const { t } = useLanguage();
+  const toast = useToast();
   const [resources, setResources] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -44,9 +48,12 @@ export default function ResourceManagement() {
     setError('');
     try {
       await resourceService.verify(resourceId, verificationStatus);
+      toast.success(`Resource listing ${verificationStatus}.`);
       load();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to update resource verification.');
+      const msg = err?.response?.data?.message || 'Unable to update resource verification.';
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -55,9 +62,12 @@ export default function ResourceManagement() {
     try {
       await resourceService.create(values);
       reset();
+      toast.success('Coordinator resource published.');
       load();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to create resource.');
+      const msg = err?.response?.data?.message || 'Unable to create resource.';
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -122,7 +132,13 @@ export default function ResourceManagement() {
       </form>
 
       {loading ? (
-        <div className="h-36 animate-pulse rounded-2xl bg-slate-200" />
+        <CardListSkeleton count={4} columns={2} />
+      ) : resources.length === 0 ? (
+        <EmptyState
+          icon={Package}
+          title="No resource listings yet"
+          description="Add a coordinator resource above or await volunteer supply submissions."
+        />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {resources.map((res) => (

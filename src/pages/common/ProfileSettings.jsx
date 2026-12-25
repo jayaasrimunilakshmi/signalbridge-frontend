@@ -9,11 +9,13 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useToast } from '../../contexts/ToastContext';
 import { authService } from '../../services/authService';
 
 export default function ProfileSettings() {
   const { user, setUser } = useAuth();
   const { t, setLanguage } = useLanguage();
+  const toast = useToast();
 
   // Account & Volunteer Profile State
   const [name, setName] = useState(user?.name || '');
@@ -89,6 +91,7 @@ export default function ProfileSettings() {
         setLanguage(res.data.user.preferredLanguage);
       }
       setProfileMsg({ type: 'success', text: 'Profile settings saved successfully.' });
+      toast.success('Profile settings saved.');
     } catch (err) {
       setProfileMsg({
         type: 'error',
@@ -120,6 +123,7 @@ export default function ProfileSettings() {
         type: 'success',
         text: res?.message || 'Password updated successfully.',
       });
+      toast.success('Password updated successfully.');
       loadSessions();
     } catch (err) {
       const detailsMsg = err?.response?.data?.details?.[0]?.message;
@@ -136,7 +140,9 @@ export default function ProfileSettings() {
     setSessionMsg('');
     try {
       const res = await authService.revokeOtherSessions();
-      setSessionMsg(res?.message || 'Other sessions signed out.');
+      const msg = res?.message || 'Other sessions signed out.';
+      setSessionMsg(msg);
+      toast.info(msg);
       loadSessions();
     } catch (err) {
       setSessionMsg(err?.response?.data?.message || 'Unable to sign out other sessions.');

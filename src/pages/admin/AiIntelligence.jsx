@@ -10,8 +10,10 @@ import {
 } from 'lucide-react';
 import { requestService } from '../../services/requestService';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function AiIntelligence() {
+  const toast = useToast();
   const [overview, setOverview] = useState(null);
   const [selectedReq, setSelectedReq] = useState(null);
   const [analysis, setAnalysis] = useState(null);
@@ -90,10 +92,14 @@ export default function AiIntelligence() {
         verifiedUrgency: confirmedUrgency,
         verificationNotes: `Coordinator confirmed after AI advisory (${analysis?.provider || 'rule-based'}).`,
       });
-      setActionMsg(`Request ${selectedReq.requestId.slice(0, 8)} marked ${status} (${confirmedUrgency}).`);
+      const okMsg = `Request ${selectedReq.requestId.slice(0, 8)} marked ${status} (${confirmedUrgency}).`;
+      setActionMsg(okMsg);
+      toast.success(okMsg);
       await load();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to save coordinator verification.');
+      const msg = err?.response?.data?.message || 'Unable to save coordinator verification.';
+      setError(msg);
+      toast.error(msg);
     }
   };
 

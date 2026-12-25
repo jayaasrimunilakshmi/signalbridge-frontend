@@ -1,11 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { BrainCircuit, CheckCircle2, Search, WifiOff, XCircle } from 'lucide-react';
+import { BrainCircuit, CheckCircle2, ClipboardList, Search, WifiOff, XCircle } from 'lucide-react';
 import { requestService } from '../../services/requestService';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { EmptyState } from '../../components/common/EmptyState';
+import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function RequestManagement() {
   const { t } = useLanguage();
+  const toast = useToast();
   const [requests, setRequests] = useState([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -23,35 +27,47 @@ export default function RequestManagement() {
         limit: 50,
       });
       setRequests(data?.items || []);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Unable to load emergency requests.');
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, search]);
+  }, [statusFilter, search, toast]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   const handleAiAnalyze = async (req) => {
-    const analysis = await requestService.runAiAnalysis({
-      requestId: req.requestId,
-      category: req.category,
-      description: req.description,
-      approximateLocation: req.approximateLocation,
-    });
-    setAiResult({ requestId: req.requestId, ...analysis });
-    load();
+    try {
+      const analysis = await requestService.runAiAnalysis({
+        requestId: req.requestId,
+        category: req.category,
+        description: req.description,
+        approximateLocation: req.approximateLocation,
+      });
+      setAiResult({ requestId: req.requestId, ...analysis });
+      toast.info(`AI advisory ready (${analysis.level.toUpperCase()}).`);
+      load();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'AI triage request failed.');
+    }
   };
 
   const handleVerify = async (req, nextStatus) => {
     const chosenUrgency =
       urgencyDraft[req.requestId] || req.urgencySuggestion?.level || 'medium';
-    await requestService.verify(req.requestId, {
-      status: nextStatus,
-      verifiedUrgency: chosenUrgency,
-      verificationNotes: notesDraft[req.requestId] || '',
-    });
-    load();
+    try {
+      await requestService.verify(req.requestId, {
+        status: nextStatus,
+        verifiedUrgency: chosenUrgency,
+        verificationNotes: notesDraft[req.requestId] || '',
+      });
+      toast.success(`Request marked ${nextStatus} (${chosenUrgency}).`);
+      load();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Unable to update request verification.');
+    }
   };
 
   return (
@@ -131,7 +147,13 @@ export default function RequestManagement() {
       )}
 
       {loading ? (
-        <div className="h-44 animate-pulse rounded-2xl bg-slate-200" />
+        <CardListSkeleton count={3} />
+      ) : requests.length === 0 ? (
+        <EmptyState
+          icon={ClipboardList}
+          title="No matching emergency requests"
+          description="Try clearing filters or wait for new citizen/QR requests."
+        />
       ) : (
         <div className="space-y-4">
           {requests.map((req) => (

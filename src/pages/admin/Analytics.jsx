@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import { syncService } from '../../services/syncService';
+import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { useToast } from '../../contexts/ToastContext';
 
 function BarGroup({ title, dataMap }) {
   const entries = Object.entries(dataMap || {});
@@ -34,6 +36,7 @@ function BarGroup({ title, dataMap }) {
 }
 
 export default function Analytics() {
+  const toast = useToast();
   const [data, setData] = useState(null);
 
   useEffect(() => {
@@ -49,9 +52,10 @@ export default function Analytics() {
     a.download = `signalbridge-analytics-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    toast.success('Analytics JSON report exported.');
   };
 
-  if (!data) return <div className="h-48 animate-pulse rounded-2xl bg-slate-200" />;
+  if (!data) return <CardListSkeleton count={3} columns={3} />;
 
   return (
     <div className="space-y-6">

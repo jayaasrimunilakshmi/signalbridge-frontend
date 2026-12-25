@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { RefreshCw, WifiOff } from 'lucide-react';
 import { syncService } from '../../services/syncService';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { CardListSkeleton, KpiCard } from '../../components/common/DashboardPrimitives';
 
 export default function SyncMonitor() {
   const [monitor, setMonitor] = useState(null);
@@ -14,7 +15,7 @@ export default function SyncMonitor() {
     load();
   }, []);
 
-  if (!monitor) return <div className="h-48 animate-pulse rounded-2xl bg-slate-200" />;
+  if (!monitor) return <CardListSkeleton count={3} />;
 
   return (
     <div className="space-y-6">
@@ -35,18 +36,16 @@ export default function SyncMonitor() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Total Offline-Origin Requests</p>
-          <p className="mt-1 text-3xl font-extrabold text-sb-amber">
-            {monitor.stats?.totalOfflineOrigin ?? 0}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Successfully Synced</p>
-          <p className="mt-1 text-3xl font-extrabold text-sb-success">
-            {monitor.stats?.synced ?? 0}
-          </p>
-        </div>
+        <KpiCard
+          label="Total Offline-Origin Requests"
+          value={monitor.stats?.totalOfflineOrigin ?? 0}
+          accentClass="text-sb-amber"
+        />
+        <KpiCard
+          label="Successfully Synced"
+          value={monitor.stats?.synced ?? 0}
+          accentClass="text-sb-success"
+        />
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
