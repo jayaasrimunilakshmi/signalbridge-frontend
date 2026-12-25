@@ -81,7 +81,7 @@ export default function ProductScreenshotsShowcase() {
             <div className="overflow-hidden rounded-[1.5rem] bg-white">
               <img
                 src={phoneVoiceImg}
-                alt="SignalBridge Tamil and English Voice Emergency Assistant interface on mobile"
+                alt="SignalBridge Voice Emergency Assistant interface on mobile"
                 loading="lazy"
                 decoding="async"
                 className="h-auto w-full object-cover"
@@ -90,7 +90,7 @@ export default function ProductScreenshotsShowcase() {
           </div>
           <p className="mt-3 text-center text-xs font-semibold text-sb-navy">
             <Smartphone className="mr-1 inline h-3.5 w-3.5 text-sb-amber" />
-            Bilingual Voice Assistant — English & Tamil (`தமிழ்`) emergency intake.
+            Voice Emergency Assistant — rapid hands-free intake.
           </p>
         </div>
 

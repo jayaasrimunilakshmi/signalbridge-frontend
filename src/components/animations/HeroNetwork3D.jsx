@@ -11,7 +11,6 @@ const STORY_SCENES = [
     title: 'Communication Tower Operating Normally',
     caption:
       'Regional telecom lattice maintains steady cellular coverage and microwave backhaul links across the coastal valley.',
-    tamil: 'சாதாரண நிலையில் தகவல் கோபுரம் மற்றும் பிணைய இணைப்பு',
     accent: '#38BDF8',
   },
   {
@@ -20,7 +19,6 @@ const STORY_SCENES = [
     title: 'Heavy Rainfall Triggers Power & Link Disruption',
     caption:
       'Dense storm fronts roll in across the basin as rising surface water threatens roadside sub-stations and fiber feeds.',
-    tamil: 'கனமழை மற்றும் வெள்ளத்தால் முதன்மை தொடர்பு தடைபடுகிறது',
     accent: '#60A5FA',
   },
   {
@@ -29,7 +27,6 @@ const STORY_SCENES = [
     title: 'Cellular Grid Degrades Across Affected Districts',
     caption:
       'Backhaul drops into intermittent brownout; stranded neighborhoods isolate offline while storing critical requests locally.',
-    tamil: 'சிக்னல் பலவீனமடைந்து தனிமைப்படுத்தப்பட்ட பகுதிகள் ஆஃப்லைன் ஆகின்றன',
     accent: '#EF4444',
   },
   {
@@ -38,7 +35,6 @@ const STORY_SCENES = [
     title: 'Disruption Detected — Offline Requests Organized',
     caption:
       'Store-and-forward D2D relays (BLE GATT, local peer broadcast, Shelter Gateways, and Android native mesh) route trapped SOS packets into SignalBridge multi-responder queues.',
-    tamil: 'சிக்னல்பிரிட்ஜ் ஆஃப்லைன் கோரிக்கைகளை வகைப்படுத்தி ஒருங்கிணைக்கிறது',
     accent: '#F59E0B',
   },
   {
@@ -47,7 +43,6 @@ const STORY_SCENES = [
     title: 'Control Center, Rescue Teams & Volunteers Mobilize',
     caption:
       'Coordinators verify urgency, align relief resources, and route rescue craft directly toward confirmed distress coordinates.',
-    tamil: 'கட்டுப்பாட்டு மையம், மீட்புக் குழு மற்றும் தன்னார்வலர்கள் விரைகின்றனர்',
     accent: '#06B6D4',
   },
   {
@@ -56,7 +51,6 @@ const STORY_SCENES = [
     title: 'Storm Clears & Full Connectivity Restores',
     caption:
       'Auxiliary microwave relays lock back online as operations conclude smoothly and full valley coverage stabilizes.',
-    tamil: 'மழை தணிந்து முழு தகவல் தொடர்பு பிணையம் மீண்டும் இயங்குகிறது',
     accent: '#22C55E',
   },
 ];
@@ -795,7 +789,6 @@ function StaticStoryFallback({ activeScene = 0, onSelectScene }) {
       <div className="rounded-xl border border-white/10 bg-[#0A162D] p-4">
         <p className="text-sm font-bold text-white">{scene.title}</p>
         <p className="mt-1 text-xs text-slate-300">{scene.caption}</p>
-        <p className="mt-2 text-xs font-medium text-sky-300">{scene.tamil}</p>
       </div>
     </div>
   );
@@ -888,7 +881,6 @@ export default function HeroNetwork3D({
               {scene.caption}
             </p>
           </div>
-          <p className="text-xs font-medium text-sky-300 md:text-right">{scene.tamil}</p>
         </div>
       </div>
     </div>

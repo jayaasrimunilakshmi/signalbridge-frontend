@@ -1,8 +1,6 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
 import { en } from '../locales/en';
-import { ta } from '../locales/ta';
 
-const DICTIONARIES = { en, ta };
 const STORAGE_KEY = 'signalbridge_lang';
 
 const LanguageContext = createContext(null);
@@ -12,36 +10,22 @@ function getByPath(obj, path) {
 }
 
 export function LanguageProvider({ children }) {
-  const [language, setLanguageState] = useState(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      return saved === 'ta' ? 'ta' : 'en';
-    } catch {
-      return 'en';
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(STORAGE_KEY, 'en');
+      document.documentElement.lang = 'en';
     }
-  });
-
-  const setLanguage = (lang) => {
-    const next = lang === 'ta' ? 'ta' : 'en';
-    setLanguageState(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-      document.documentElement.lang = next;
-    } catch {
-      // Ignore storage failures
-    }
-  };
+  } catch {
+    // Ignore storage failures
+  }
 
   const value = useMemo(() => {
-    const dict = DICTIONARIES[language] || en;
     const t = (key, fallback) => {
-      const resolved = getByPath(dict, key);
-      if (resolved !== undefined) return resolved;
-      const enFallback = getByPath(en, key);
-      return enFallback !== undefined ? enFallback : fallback || key;
+      const enVal = getByPath(en, key);
+      return enVal !== undefined ? enVal : fallback || key;
     };
-    return { language, setLanguage, t };
-  }, [language]);
+    return { language: 'en', setLanguage: () => {}, t };
+  }, []);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }

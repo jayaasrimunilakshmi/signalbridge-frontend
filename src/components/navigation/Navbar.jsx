@@ -15,7 +15,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useNetwork } from '../../contexts/NetworkContext';
 import { useSocket } from '../../contexts/SocketContext';
-import { LanguageSwitcher } from '../common/LanguageSwitcher';
 
 export function Navbar({ transparentHero = false }) {
   const [open, setOpen] = useState(false);
@@ -178,8 +177,6 @@ export function Navbar({ transparentHero = false }) {
               </span>
             </button>
           )}
-
-          <LanguageSwitcher dark />
 
           {/* Notification Bell Popover (Online & Offline) */}
           <div className="relative">
@@ -379,7 +376,6 @@ export function Navbar({ transparentHero = false }) {
           </nav>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-            <LanguageSwitcher dark />
             <div className="flex items-center gap-2">
               {browserPerm !== 'granted' && browserPerm !== 'unsupported' ? (
                 <button

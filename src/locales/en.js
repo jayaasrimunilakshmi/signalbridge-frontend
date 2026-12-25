@@ -20,7 +20,6 @@ export const en = {
     back: 'Back',
     language: 'Language',
     english: 'English',
-    tamil: 'தமிழ் (Tamil)',
     noData: 'No records available yet.',
     disclaimerEmergency:
       'Emergency Disclaimer: SignalBridge assists community coordination. For immediate life-threatening emergencies, contact local official emergency services (e.g., 112 / 108 / 911) whenever reachable.',

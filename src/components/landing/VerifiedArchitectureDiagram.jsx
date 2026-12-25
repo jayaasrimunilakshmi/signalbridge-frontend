@@ -20,7 +20,7 @@ const NODES = [
     layer: 'Client Edge',
     icon: Smartphone,
     status: 'verified',
-    summary: 'Offline request storage (`idb`), Service Worker app-shell caching, and English/Tamil UI.',
+    summary: 'Offline request storage (`idb`), Service Worker app-shell caching, and resilient field UI.',
     details: [
       'Stores offline SOS requests locally in IndexedDB with zero connectivity.',
       'Caches static production JS/CSS chunks via `/sw.js` after first load.',
@@ -74,7 +74,7 @@ const NODES = [
     status: 'verified',
     summary: 'Rule-based bilingual triage, duplicate detection, smart matching & forecasting.',
     details: [
-      'Deterministic Tamil & English urgency scoring (`critical` / `high` / `medium` / `low`).',
+      'Deterministic emergency urgency scoring (`critical` / `high` / `medium` / `low`).',
       'Jaccard duplicate detection, shortage warnings, and workload-aware volunteer ranking.',
       'Human-in-the-loop: never auto-approves or auto-dispatches without a coordinator.',
     ],

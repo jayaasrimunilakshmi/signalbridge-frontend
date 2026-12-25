@@ -228,8 +228,8 @@ export default function Landing() {
     {
       icon: Mic,
       tag: 'Core 04',
-      title: 'Bilingual Tamil & English Voice Intake',
-      desc: 'Rapid structured intake supporting local browser speech synthesis/recognition and emergency parsing in Tamil and English.',
+      title: 'Voice-Guided Emergency Intake',
+      desc: 'Rapid structured intake supporting local browser speech synthesis/recognition and automatic keyword extraction.',
       to: '/citizen/voice-assistant',
       accent: 'text-sky-300 bg-blue-500/15 border-blue-400/20',
     },

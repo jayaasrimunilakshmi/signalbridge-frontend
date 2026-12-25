@@ -21,10 +21,10 @@ import { ModuleContextBanner } from '../../components/common/ModuleContextBanner
 
 export default function VoiceAssistant() {
   const { user } = useAuth();
-  const { language, setLanguage, t } = useLanguage();
+  const { t } = useLanguage();
   const { isOnline, refreshPendingCount, notifyOfflineSaved } = useNetwork();
 
-  const [voiceLang, setVoiceLang] = useState(language === 'ta' ? 'ta-IN' : 'en-IN');
+  const voiceLang = 'en-IN';
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [category, setCategory] = useState('water');
@@ -44,39 +44,9 @@ export default function VoiceAssistant() {
   const speechSynthesisSupported =
     typeof window !== 'undefined' && Boolean(window.speechSynthesis);
 
-  useEffect(() => {
-    setVoiceLang(language === 'ta' ? 'ta-IN' : 'en-IN');
-  }, [language]);
-
-  useEffect(() => {
-    return () => {
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.stop();
-        } catch {
-          // ignore
-        }
-      }
-      if (speechSynthesisSupported) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, [speechSynthesisSupported]);
-
-  const speakText = (text) => {
-    if (!speechSynthesisSupported) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = voiceLang;
-    utterance.rate = 0.92;
-    window.speechSynthesis.speak(utterance);
-  };
-
   const speakInstructions = () => {
     const prompt =
-      voiceLang === 'ta-IN'
-        ? 'மைக்ரோஃபோன் பொத்தானை அழுத்தி உங்கள் அவசர தேவையையும் இடத்தையும் தெளிவாகப் பேசுங்கள். பிறகு கீழே உள்ள விவரங்களைச் சரிபார்த்து சமர்ப்பிக்கவும்.'
-        : 'Press the large microphone button and clearly speak what help you need and your approximate location. Review the details below before submitting.';
+      'Press the large microphone button and clearly speak what help you need and your approximate location. Review the details below before submitting.';
     speakText(prompt);
   };
 
@@ -113,7 +83,7 @@ export default function VoiceAssistant() {
 
     rec.onstart = () => {
       setListening(true);
-      setStatusMsg(voiceLang === 'ta-IN' ? 'கேட்கிறது... பேசுங்கள்' : 'Listening... Speak now');
+      setStatusMsg('Listening... Speak now');
     };
 
     rec.onresult = (event) => {
@@ -200,11 +170,7 @@ export default function VoiceAssistant() {
         });
       }
       setCreatedRecord(saved);
-      speakText(
-        voiceLang === 'ta-IN'
-          ? 'உங்கள் அவசர கோரிக்கை வெற்றிகரமாக பதிவு செய்யப்பட்டது.'
-          : 'Your emergency request has been saved successfully.'
-      );
+      speakText('Your emergency request has been saved successfully.');
     } catch (err) {
       setErrorMsg(err?.response?.data?.message || 'Unable to save request.');
     } finally {
@@ -264,41 +230,10 @@ export default function VoiceAssistant() {
       <div className="rounded-2xl bg-sb-navy p-6 text-white shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-extrabold">
-              {voiceLang === 'ta-IN'
-                ? 'தமிழ் & ஆங்கில குரல் உதவி மையம்'
-                : 'Tamil & English Voice Emergency Assistant'}
-            </h1>
+            <h1 className="text-2xl font-extrabold">Voice Emergency Assistant</h1>
             <p className="mt-1 text-sm text-slate-300">
-              Speak naturally in Tamil or English, review the extracted request, and save online or offline.
+              Speak naturally, review the extracted request, and save online or offline.
             </p>
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setVoiceLang('en-IN');
-                setLanguage('en');
-              }}
-              className={`rounded-xl px-3.5 py-2 text-xs font-bold ${
-                voiceLang === 'en-IN' ? 'bg-sb-blue text-white' : 'bg-white/10 text-slate-200'
-              }`}
-            >
-              English
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setVoiceLang('ta-IN');
-                setLanguage('ta');
-              }}
-              className={`rounded-xl px-3.5 py-2 text-xs font-bold ${
-                voiceLang === 'ta-IN' ? 'bg-sb-blue text-white' : 'bg-white/10 text-slate-200'
-              }`}
-            >
-              தமிழ்
-            </button>
           </div>
         </div>
 
@@ -314,15 +249,7 @@ export default function VoiceAssistant() {
             }`}
           >
             {listening ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
-            <span>
-              {listening
-                ? voiceLang === 'ta-IN'
-                  ? 'நிறுத்தவும்'
-                  : 'Stop Listening'
-                : voiceLang === 'ta-IN'
-                ? 'பேசத் தொடங்கவும்'
-                : 'Tap & Speak Help Need'}
-            </span>
+            <span>{listening ? 'Stop Listening' : 'Tap & Speak Help Need'}</span>
           </button>
 
           {speechSynthesisSupported && (
@@ -332,7 +259,7 @@ export default function VoiceAssistant() {
               className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-5 py-4 text-sm font-bold text-white hover:bg-white/20"
             >
               <Volume2 className="h-5 w-5 text-sb-sky" />
-              {voiceLang === 'ta-IN' ? 'வழிகாட்டலைக் கேட்கவும்' : 'Listen to Instructions'}
+              Listen to Instructions
             </button>
           )}
         </div>
@@ -364,11 +291,7 @@ export default function VoiceAssistant() {
             rows={3}
             value={transcript}
             onChange={(e) => handleApplyTranscript(e.target.value)}
-            placeholder={
-              voiceLang === 'ta-IN'
-                ? 'எ.கா: வேளச்சேரியில் 5 பேருக்கு குடிநீர் மற்றும் மருந்து தேவை'
-                : 'e.g., Need drinking water and medicine for 5 people near Velachery school'
-            }
+            placeholder="e.g., Need drinking water and medicine for 5 people near Velachery school"
             className="mt-1.5 w-full rounded-xl border border-slate-300 p-3 text-base"
           />
         </div>

@@ -181,7 +181,6 @@ export default function Register() {
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-sb-blue focus:outline-none"
               >
                 <option value="en">{t('common.english')}</option>
-                <option value="ta">{t('common.tamil')}</option>
               </select>
             </div>
           </div>

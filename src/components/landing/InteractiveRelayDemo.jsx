@@ -31,9 +31,9 @@ const PRESETS = [
     responders: ['Rescue Team (Priority)', 'Verified Trained Volunteers', 'Police (Perimeter)', 'Ambulance (Medical Standby)'],
   },
   {
-    label: 'Medical (TA)',
+    label: 'Medical Emergency (EN)',
     category: 'medical',
-    description: 'வேளச்சேரி பள்ளியில் முதியவருக்கு இன்சுலின் மற்றும் முதலுதவி தேவை.',
+    description: 'Senior citizen near Velachery main school needs insulin and first aid urgently.',
     approximateLocation: 'Velachery Main Road',
     responders: ['Ambulance / EMS (Priority)', 'Trained Medical Volunteers', 'Police (Escort)'],
   },

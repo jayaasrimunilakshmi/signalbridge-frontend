@@ -8,7 +8,7 @@ export default function HowItWorks() {
     {
       icon: Wifi,
       title: '1. Online Single-SOS Multi-Responder Routing',
-      desc: 'When internet is available, citizens submit one request in English or Tamil. The backend creates a canonical incident with unique UUID, optionally uploads media to private S3, scores urgency with Bedrock or deterministic fallback, and notifies relevant verified Police, Ambulance, Rescue, and trained Volunteer units via Socket.IO + persistent ACK tracking.',
+      desc: 'When internet is available, citizens submit one request in plain English or via voice intake. The backend creates a canonical incident with unique UUID, optionally uploads media to private S3, scores urgency with Bedrock or deterministic fallback, and notifies relevant verified Police, Ambulance, Rescue, and trained Volunteer units via Socket.IO + persistent ACK tracking.',
     },
     {
       icon: Radio,
