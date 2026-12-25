@@ -1,15 +1,17 @@
 import { lazy, Suspense } from 'react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
+  ArrowDown,
   ArrowRight,
   BellRing,
   BrainCircuit,
   Cloud,
   HeartHandshake,
+  LogIn,
   Mic,
   PackageCheck,
   QrCode,
@@ -18,6 +20,7 @@ import {
   ShieldCheck,
   TrendingUp,
   UserCheck,
+  UserPlus,
   WifiOff,
 } from 'lucide-react';
 import {
@@ -25,20 +28,43 @@ import {
   InteractiveCard,
   RevealSection,
 } from '../../components/animations/MotionPrimitives';
+import { useAuth } from '../../contexts/AuthContext';
 import { syncService } from '../../services/syncService';
 
 const HeroNetwork3D = lazy(() => import('../../components/animations/HeroNetwork3D'));
 
 gsap.registerPlugin(ScrollTrigger);
 
+function checkWebGL() {
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(
+      window.WebGLRenderingContext &&
+        (canvas.getContext('webgl2') ||
+          canvas.getContext('webgl') ||
+          canvas.getContext('experimental-webgl'))
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default function Landing() {
+  const { user } = useAuth();
   const prefersReducedMotion = useReducedMotion();
   const rootRef = useRef(null);
-  const { scrollY } = useScroll();
-  const heroParallax = useTransform(scrollY, [0, 500], [0, prefersReducedMotion ? 0 : 36]);
+  const storyRef = useRef(null);
+  const storyProgressRef = useRef(0);
+  const progressBarRef = useRef(null);
 
+  const [webglReady, setWebglReady] = useState(false);
+  const [activeScene, setActiveScene] = useState(0);
   const [stats, setStats] = useState(null);
   const [statsError, setStatsError] = useState(false);
+
+  useEffect(() => {
+    setWebglReady(checkWebGL());
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -58,9 +84,26 @@ export default function Landing() {
     };
   }, []);
 
+  const interactive3DEnabled = webglReady && !prefersReducedMotion;
+
   useEffect(() => {
     if (prefersReducedMotion || !rootRef.current) return;
     const ctx = gsap.context(() => {
+      if (interactive3DEnabled && storyRef.current) {
+        ScrollTrigger.create({
+          trigger: storyRef.current,
+          start: 'top 64px',
+          end: 'bottom bottom',
+          scrub: 0.35,
+          onUpdate: (self) => {
+            storyProgressRef.current = self.progress;
+            if (progressBarRef.current) {
+              progressBarRef.current.style.width = `${Math.round(self.progress * 100)}%`;
+            }
+          },
+        });
+      }
+
       gsap.from('.gsap-stagger-card', {
         y: 24,
         opacity: 0,
@@ -75,7 +118,32 @@ export default function Landing() {
       });
     }, rootRef);
     return () => ctx.revert();
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, interactive3DEnabled]);
+
+  const scrollToScene = useCallback(
+    (sceneIdx) => {
+      const clamped = Math.max(0, Math.min(4, sceneIdx));
+      if (!interactive3DEnabled || !storyRef.current) {
+        storyProgressRef.current = (clamped + 0.5) / 5;
+        setActiveScene(clamped);
+        return;
+      }
+      const rect = storyRef.current.getBoundingClientRect();
+      const topStart = rect.top + window.scrollY - 64;
+      const scrollable = Math.max(1, storyRef.current.offsetHeight - window.innerHeight + 64);
+      const targetProgress = (clamped + 0.45) / 5;
+      window.scrollTo({
+        top: topStart + targetProgress * scrollable,
+        behavior: 'smooth',
+      });
+    },
+    [interactive3DEnabled]
+  );
+
+  const skipStory = () => {
+    const el = document.getElementById('live-stats');
+    if (el) el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  };
 
   const relaySteps = [
     {
@@ -176,65 +244,152 @@ export default function Landing() {
 
   return (
     <div ref={rootRef}>
-      {/* 2. Animated 3D Hero Section */}
+      {/* 2. Hero Header */}
       <section className="relative overflow-hidden bg-sb-midnight text-white hero-grid-bg">
-        <div className="grid w-full items-center gap-8 px-2 py-12 sm:px-4 lg:grid-cols-12 lg:py-18">
-          <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3.5 py-1.5 text-xs font-semibold text-sb-sky">
-              <Radio className="h-3.5 w-3.5" />
-              SignalBridge 2.0 • Offline-First Emergency Ecosystem
+        <div className="w-full px-2 py-8 sm:px-4 lg:py-12">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-3xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3.5 py-1.5 text-xs font-semibold text-sb-sky">
+                <Radio className="h-3.5 w-3.5" />
+                SignalBridge 2.0 • Offline-First Emergency Ecosystem
+              </div>
+
+              <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+                <span className="block text-white">WHEN NETWORKS FAIL,</span>
+                <span className="block gradient-text-cyan">HUMANITY CONNECTS.</span>
+              </h1>
+
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+                An intelligent, offline-first emergency communication network connecting people,
+                volunteers and resources when every second matters.
+              </p>
             </div>
 
-            <h1 className="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-              <span className="block text-white">WHEN NETWORKS FAIL,</span>
-              <span className="block gradient-text-cyan">HUMANITY CONNECTS.</span>
-            </h1>
-
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              An intelligent, offline-first emergency communication network connecting people,
-              volunteers and resources when every second matters.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 to="/citizen/create"
-                className="inline-flex items-center gap-2 rounded-xl bg-sb-blue px-6 py-3.5 text-sm font-bold text-white shadow-glow transition hover:bg-blue-500"
+                className="inline-flex items-center gap-2 rounded-xl bg-sb-blue px-5 py-3 text-sm font-bold text-white shadow-glow transition hover:bg-blue-500"
               >
                 Request Assistance
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/register?role=volunteer"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
               >
                 <HeartHandshake className="h-4 w-4 text-sb-amber" />
                 Become a Volunteer
               </Link>
               <Link
                 to="/citizen/offline"
-                className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-5 py-3.5 text-sm font-semibold text-sb-sky transition hover:bg-cyan-500/25"
+                className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-4 py-3 text-sm font-semibold text-sb-sky transition hover:bg-cyan-500/25"
               >
                 <WifiOff className="h-4 w-4" />
-                Explore Offline Network
+                Offline Queue
               </Link>
+              {!user && (
+                <>
+                  <Link
+                    to="/login"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                  >
+                    <LogIn className="h-4 w-4" />
+                    Sign In
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-sb-amber px-4 py-3 text-sm font-bold text-sb-navy transition hover:bg-amber-400"
+                  >
+                    <UserPlus className="h-4 w-4" />
+                    Register
+                  </Link>
+                </>
+              )}
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* 4. Interactive 3D Network Visualization */}
-          <motion.div style={{ y: heroParallax }} className="lg:col-span-6">
-            <Suspense
-              fallback={
-                <div className="h-[340px] w-full animate-pulse rounded-2xl border border-sky-400/20 bg-sb-midnight/60 sm:h-[400px] lg:h-[450px]" />
-              }
+      {/* 4. Scroll-Driven 5-Scene 3D Rescue Story */}
+      <section
+        ref={storyRef}
+        className={`relative border-t border-white/10 bg-sb-midnight text-white ${
+          interactive3DEnabled ? 'h-[310vh]' : 'py-6'
+        }`}
+      >
+        <div
+          className={
+            interactive3DEnabled
+              ? 'sticky top-16 flex min-h-[calc(100vh-4rem)] flex-col justify-center px-2 py-3 sm:px-4'
+              : 'w-full px-2 sm:px-4'
+          }
+        >
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-sb-sky">
+                {interactive3DEnabled
+                  ? 'Scroll-Driven 3D Story (Scenes 01–05)'
+                  : '5-Scene Rescue Storyboard (Static Accessible Mode)'}
+              </span>
+              {interactive3DEnabled && (
+                <div className="hidden h-1.5 w-32 overflow-hidden rounded-full bg-white/10 sm:block">
+                  <div
+                    ref={progressBarRef}
+                    className="h-full rounded-full bg-gradient-to-r from-sb-red via-sb-sky to-sb-success"
+                    style={{ width: '0%' }}
+                  />
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={skipStory}
+              className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 hover:bg-white/15"
             >
-              <HeroNetwork3D />
-            </Suspense>
-          </motion.div>
+              Skip to Stats <ArrowDown className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <Suspense
+            fallback={
+              <div className="h-[58vh] min-h-[400px] max-h-[640px] w-full animate-pulse rounded-2xl border border-sky-400/20 bg-sb-navy/60" />
+            }
+          >
+            <HeroNetwork3D
+              progressRef={storyProgressRef}
+              activeScene={activeScene}
+              onSceneChange={setActiveScene}
+              onSelectScene={scrollToScene}
+            />
+          </Suspense>
+
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-300">
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-sb-sky" /> Cyan: Signal & Cloud
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-sb-amber" /> Amber: QR Multi-Hop
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-sb-red" /> Red: Offline SOS
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-sb-success" /> Green: Rescued
+              </span>
+            </div>
+            <span className="text-slate-400">
+              {interactive3DEnabled
+                ? 'Scroll down to advance scenes • Works offline after first load'
+                : 'Tap scenes 01–05 to explore'}
+            </span>
+          </div>
         </div>
       </section>
 
       {/* 7. Live Public Platform Statistics */}
-      <section className="border-b border-slate-200 bg-white py-10">
+      <section id="live-stats" className="border-b border-slate-200 bg-white py-10">
         <div className="w-full px-2 sm:px-4">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
             <div>
