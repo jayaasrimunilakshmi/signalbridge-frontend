@@ -11,6 +11,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useToast } from '../../contexts/ToastContext';
 import { authService } from '../../services/authService';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 
 export default function ProfileSettings() {
   const { user, setUser } = useAuth();
@@ -151,6 +152,13 @@ export default function ProfileSettings() {
 
   return (
     <div className="w-full space-y-6">
+      <ModuleContextBanner
+        photoKey="volunteersSupplies"
+        badge="Account & Safety Credentials"
+        title="Manage Your Language, Training Skills & Active Device Sessions"
+        purpose="Keep your Tamil/English preference, duty service area, safety certifications, and logged-in devices up to date so alerts reach the right person."
+        tamilSummary="இது எதற்கு: உங்கள் மொழி, சேவை பகுதி, பயிற்சிச் சான்றுகள் மற்றும் கடவுச்சொல் பாதுகாப்பை நிர்வகிக்க."
+      />
       <div>
         <h1 className="text-2xl font-extrabold text-sb-navy">{t('settings.title')}</h1>
         <p className="mt-1 text-sm text-sb-muted">{t('settings.subtitle')}</p>

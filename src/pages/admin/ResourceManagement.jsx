@@ -7,6 +7,7 @@ import { resourceFormSchema } from '../../validations/schemas';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { EmptyState } from '../../components/common/EmptyState';
 import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useToast } from '../../contexts/ToastContext';
 
@@ -73,6 +74,13 @@ export default function ResourceManagement() {
 
   return (
     <div className="space-y-6">
+      <ModuleContextBanner
+        photoKey="reliefAirlift"
+        badge="Relief Inventory Approval"
+        title="Approve Volunteer Stock & Publish Official Supplies"
+        purpose="Review community-contributed food, drinking water, shelters, and medical kits—and publish coordinator-managed relief supplies to the public catalog."
+        tamilSummary="இது எதற்கு: குடிநீர், உணவு, மருந்து மற்றும் தங்குமிடப் பொருட்களின் அளவைச் சரிபார்த்துப் பொதுமக்களுக்கு வெளியிட."
+      />
       <h1 className="text-2xl font-extrabold text-sb-navy">Resource Management & Approval</h1>
 
       {error && (

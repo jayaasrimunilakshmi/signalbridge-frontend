@@ -4,6 +4,7 @@ import { requestService } from '../../services/requestService';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { EmptyState } from '../../components/common/EmptyState';
 import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useToast } from '../../contexts/ToastContext';
 
@@ -72,6 +73,13 @@ export default function RequestManagement() {
 
   return (
     <div className="space-y-6">
+      <ModuleContextBanner
+        photoKey="ambulanceStaging"
+        badge="Emergency Verification"
+        title="Verify Urgency, Spot Duplicates & Prepare Dispatch"
+        purpose="Review incoming citizen and D2D SOS calls, run explainable AI triage checks, set confirmed urgency (Critical/High/Medium/Low), and approve requests for responder dispatch."
+        tamilSummary="இது எதற்கு: வரும் அவசர கோரிக்கைகளின் உண்மைத் தன்மையையும் அவசர நிலையையும் சரிபார்த்து அனுப்ப."
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-sb-navy">Request Verification & AI Triage</h1>

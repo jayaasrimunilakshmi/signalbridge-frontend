@@ -3,6 +3,7 @@ import { UserCheck } from 'lucide-react';
 import { requestService } from '../../services/requestService';
 import { syncService } from '../../services/syncService';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 
 export default function RequestAllocation() {
   const [requests, setRequests] = useState([]);
@@ -57,6 +58,13 @@ export default function RequestAllocation() {
 
   return (
     <div className="space-y-6">
+      <ModuleContextBanner
+        photoKey="waterRescueBoat"
+        badge="Direct Task Allocation"
+        title="Assign Specific Field Units to Open Incidents"
+        purpose="Manually assign Primary or Backup units directly to pending, verified, or escalated emergency requests with mission notes."
+        tamilSummary="இது எதற்கு: நேரடியாகப் பணிகளை முதன்மை அல்லது கூடுதல் மீட்புக் குழுக்களுக்குப் பிரித்து ஒதுக்க."
+      />
       <div>
         <h1 className="text-2xl font-extrabold text-sb-navy">Multi-Responder Request Allocation</h1>
         <p className="text-sm text-sb-muted">

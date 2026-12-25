@@ -6,6 +6,7 @@ import { cacheEmergencyAlerts, getCachedEmergencyAlerts } from '../../offline/re
 import { showSystemNotification } from '../../offline/offlineNotificationStore';
 import { useSocket } from '../../contexts/SocketContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 import { useToast } from '../../contexts/ToastContext';
 
 export default function EmergencyAlerts() {
@@ -149,6 +150,14 @@ export default function EmergencyAlerts() {
       </div>
 
       {/* Location Filter & Cache Notice */}
+      <ModuleContextBanner
+        photoKey="floodSandbags"
+        badge="Official Alerts & Shelters"
+        title="Read Evacuation Advisories & Verified Safe Shelters"
+        purpose="View real-time zone flood warnings, verified shelter stock, and cached emergency alerts—available even when mobile networks go down."
+        tamilSummary="இது எதற்கு: அரசு/ஒருங்கிணைப்பாளர் வெளியிடும் வெள்ள எச்சரிக்கைகள் மற்றும் பாதுகாப்பான முகாம்களின் விவரங்களை அறிய."
+        highlights={['Offline Alert Snapshot Cache', 'Browser & Offline Notifications', 'Zone-Based Filtering']}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
         <div className="flex flex-1 items-center gap-2 min-w-[240px]">
           <MapPin className="h-4 w-4 text-sb-blue" />

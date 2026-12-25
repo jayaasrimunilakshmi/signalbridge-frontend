@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Info, MapPin, RefreshCw, TrendingUp } from 'lucide-react';
 import { syncService } from '../../services/syncService';
 import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 
 export default function Predictions() {
   const [data, setData] = useState(null);
@@ -45,6 +46,13 @@ export default function Predictions() {
       </div>
 
       {/* Transparent Limitations Notice */}
+      <ModuleContextBanner
+        photoKey="controlRoom"
+        badge="Demand Forecast"
+        title="Anticipate Upcoming Food, Water, Medical & Shelter Pressure"
+        purpose="Uses historical incident velocity over the recent window to estimate likely category demand so warehouses can pre-position supplies."
+        tamilSummary="இது எதற்கு: அடுத்த சில நாட்களில் எந்தப் பகுதியில் என்ன நிவாரணப் பொருட்கள் அதிகம் தேவைப்படும் என்பதை முன்னறிய."
+      />
       <div className="flex items-start gap-2.5 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-xs text-blue-950">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-sb-blue" />
         <span>

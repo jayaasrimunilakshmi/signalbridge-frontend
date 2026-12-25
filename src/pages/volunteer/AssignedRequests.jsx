@@ -6,6 +6,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { EmptyState } from '../../components/common/EmptyState';
 import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 import { useToast } from '../../contexts/ToastContext';
 
 export default function AssignedRequests() {
@@ -71,6 +72,14 @@ export default function AssignedRequests() {
 
   return (
     <div className="space-y-6">
+      <ModuleContextBanner
+        photoKey="ambulanceStaging"
+        badge="Active Field Missions"
+        title="Manage Accepted Emergencies from Dispatch to Confirmed Completion"
+        purpose="Accept incoming tasks, mark assistance In Progress, request Backup if overwhelmed, flag Unable to Continue for immediate escalation, and confirm only once resolved."
+        tamilSummary="இது எதற்கு: நீங்கள் ஏற்ற பணிகளின் நிலையைப் புதுப்பிக்க, கூடுதல் உதவி கோர, அல்லது பணி முடிந்ததை உறுதிப்படுத்த."
+        highlights={['Request Backup Anytime', 'Auto-Escalation Safety Net', 'Explicit Final Confirmation']}
+      />
       <div>
         <h1 className="text-2xl font-extrabold text-sb-navy">Assigned Emergency Tasks</h1>
         <p className="text-sm text-sb-muted">Accept, decline, and update progress on coordinator-assigned requests.</p>

@@ -18,6 +18,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { DeviceRelayPanel } from '../../components/relay/DeviceRelayPanel';
 import { EmptyState } from '../../components/common/EmptyState';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 
 export default function RelayNetwork() {
   const { user } = useAuth();
@@ -100,6 +101,14 @@ export default function RelayNetwork() {
       </div>
 
       {/* Honest Device-to-Device Capability Summary */}
+      <ModuleContextBanner
+        photoKey="floodRoadway"
+        badge="Mesh & Shelter Relay"
+        title="Move Trapped SOS Packets Out of Dead Zones"
+        purpose="Use nearby Web Bluetooth GATT devices, local browser peer windows, or relief shelter Wi-Fi LAN Gateways to carry SHA-256 verified SOS packets toward an online uplink."
+        tamilSummary="இது எதற்கு: இணையம் இல்லாத பகுதியில் இருந்து அருகிலுள்ள சாதனம் அல்லது முகாம் நுழைவாயில் வழியாக அவசர செய்தியை வெளியே அனுப்ப."
+        highlights={['Zero PII in Transit Packets', 'Explicit Peer ACK Receipts', 'Android BLE / Wi-Fi Direct Ready']}
+      />
       <div className="grid gap-4 md:grid-cols-2">
         <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-sb-amber" />

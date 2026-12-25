@@ -4,6 +4,7 @@ import { syncService } from '../../services/syncService';
 import { requestService } from '../../services/requestService';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { CardListSkeleton, KpiCard } from '../../components/common/DashboardPrimitives';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 import { useToast } from '../../contexts/ToastContext';
 
 export default function SyncMonitor() {
@@ -39,6 +40,13 @@ export default function SyncMonitor() {
 
   return (
     <div className="space-y-6">
+      <ModuleContextBanner
+        photoKey="floodRoadway"
+        badge="No-Lost-Request Monitor"
+        title="Track Offline Relay Batches, Responder ACKs & Overdue Escalations"
+        purpose="Audit every SOS packet arriving from disconnected zones, inspect whether assigned units acknowledged receipt, and sweep missed deadlines to alert backup teams."
+        tamilSummary="இது எதற்கு: ஆஃப்லைன் கோரிக்கைகள் ஒத்திசைவு, குழுக்களின் ஒப்புதல் மற்றும் மேல்நிலை மாற்றங்களைக் கண்காணிக்க."
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-sb-navy">

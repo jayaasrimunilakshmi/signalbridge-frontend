@@ -6,6 +6,7 @@ import { CheckCircle2, Mail, ShieldCheck } from 'lucide-react';
 import { registerFormSchema } from '../../validations/schemas';
 import { authService } from '../../services/authService';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { PHOTO_CATALOG } from '../../utils/mediaCatalog';
 
 export default function Register() {
   const { t, language } = useLanguage();
@@ -100,8 +101,27 @@ export default function Register() {
   }
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-12 sm:px-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card sm:p-8">
+    <div className="mx-auto max-w-xl px-4 py-10 sm:px-6">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+        <div className="relative h-32 w-full bg-slate-900">
+          <img
+            src={PHOTO_CATALOG.volunteersSupplies.src}
+            alt={PHOTO_CATALOG.volunteersSupplies.alt}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#040B18]/90 via-[#040B18]/35 to-transparent" />
+          <div className="absolute bottom-2.5 left-4 right-4 text-white">
+            <p className="text-[11px] font-bold text-sb-sky uppercase tracking-wider">
+              Join Emergency Network
+            </p>
+            <p className="text-xs text-slate-200">
+              Citizens get one-tap SOS &amp; offline queues; Responders receive verified category dispatches.
+            </p>
+          </div>
+        </div>
+        <div className="p-6 sm:p-8">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sb-blue">
           <ShieldCheck className="h-4 w-4" /> Secure Registration
         </div>
@@ -283,6 +303,7 @@ export default function Register() {
             {t('nav.login')}
           </Link>
         </p>
+        </div>
       </div>
     </div>
   );

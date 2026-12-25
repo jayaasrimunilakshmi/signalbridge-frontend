@@ -1,6 +1,7 @@
 import React from 'react';
 import { HelpCircle, PhoneCall, Radio, ShieldAlert, WifiOff } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 
 export default function Contact() {
   const { t } = useLanguage();
@@ -17,6 +18,16 @@ export default function Contact() {
         <p className="mt-2 max-w-3xl text-base text-slate-300">
           Essential instructions for using SignalBridge in low-connectivity or zero-network emergencies.
         </p>
+      </div>
+
+      <div className="mt-6">
+        <ModuleContextBanner
+          photoKey="floodSandbags"
+          badge="Citizen Continuity Guide"
+          title="Step-by-Step Instructions When Networks Collapse"
+          purpose="Learn how to save requests offline, trigger peer D2D relays, and when to contact official emergency numbers 112, 108, and 1070."
+          tamilSummary="இது எதற்கு: இணையம் இல்லாத அவசர நிலையில் சிக்னல்பிரிட்ஜ் செயலியை எப்படிப் பயன்படுத்துவது என்பதை எளிதாகப் புரிந்துகொள்ள."
+        />
       </div>
 
       <div className="mt-6 flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-950">

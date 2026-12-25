@@ -4,6 +4,7 @@ import { resourceService } from '../../services/resourceService';
 import { cachePublicResources, getCachedResources } from '../../offline/requestQueue';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { EmptyState } from '../../components/common/EmptyState';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function Resources() {
@@ -76,7 +77,18 @@ export default function Resources() {
       </div>
 
       {/* Verification Disclaimer */}
-      <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+      <div className="mt-6">
+        <ModuleContextBanner
+          photoKey="reliefAirlift"
+          badge="Verified Relief Supplies"
+          title="Find Drinking Water, Food, Medical Kits & Safe Shelters"
+          purpose="See real-time stock quantities contributed by volunteers and verified by coordinators before traveling to a distribution point."
+          tamilSummary="இது எதற்கு: அருகிலுள்ள முகாம்கள் மற்றும் நிவாரண மையங்களில் குடிநீர், உணவு, மருந்து இருப்பதைத் தெரிந்துகொள்ள."
+          highlights={['Coordinator Verified Stock', 'Available Offline Snapshot', 'Filter by Need Category']}
+        />
+      </div>
+
+      <div className="mt-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-sb-amber" />
         <div>
           <strong>Verification Notice:</strong> Resource quantities and availability are user-reported

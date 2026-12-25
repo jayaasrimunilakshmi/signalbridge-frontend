@@ -9,6 +9,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { EmptyState } from '../../components/common/EmptyState';
 import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 import { useToast } from '../../contexts/ToastContext';
 
 export default function AvailableResources() {
@@ -69,6 +70,13 @@ export default function AvailableResources() {
 
   return (
     <div className="space-y-6">
+      <ModuleContextBanner
+        photoKey="reliefAirlift"
+        badge="Supply Contribution"
+        title="Register Relief Water, Food, Medicine & Shelter Stock"
+        purpose="Verified responders can log relief supplies available for distribution; once approved by a coordinator, citizens and dispatchers see stock counts in real time."
+        tamilSummary="இது எதற்கு: நீங்கள் அல்லது உங்கள் குழு வழங்கக்கூடிய உணவு, குடிநீர், மருந்து மற்றும் தங்குமிட விவரங்களைப் பதிவு செய்ய."
+      />
       <div>
         <h1 className="text-2xl font-extrabold text-sb-navy">Resources & Supply Registration</h1>
         <p className="text-sm text-sb-muted">

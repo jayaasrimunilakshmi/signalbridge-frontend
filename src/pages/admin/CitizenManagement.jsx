@@ -3,6 +3,7 @@ import { Users } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import { EmptyState } from '../../components/common/EmptyState';
 import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 import { useToast } from '../../contexts/ToastContext';
 
 export default function CitizenManagement() {
@@ -41,6 +42,13 @@ export default function CitizenManagement() {
 
   return (
     <div className="space-y-6">
+      <ModuleContextBanner
+        photoKey="floodCyclone"
+        badge="Community Directory"
+        title="Monitor Citizen Account Access & Integrity"
+        purpose="Inspect registered citizen accounts and apply temporary suspension controls only if misuse or spam compromises emergency coordination."
+        tamilSummary="இது எதற்கு: பதிவு செய்யப்பட்ட குடிமக்கள் கணக்குகளைப் பார்வையிட்டு பாதுகாப்புக் கட்டுப்பாடுகளை நிர்வகிக்க."
+      />
       <div>
         <h1 className="text-2xl font-extrabold text-sb-navy">Citizen Account Management</h1>
         <p className="text-sm text-sb-muted">

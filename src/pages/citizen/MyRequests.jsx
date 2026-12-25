@@ -6,6 +6,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { EmptyState } from '../../components/common/EmptyState';
 import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 import { useToast } from '../../contexts/ToastContext';
 
 export default function MyRequests() {
@@ -71,6 +72,14 @@ export default function MyRequests() {
 
   return (
     <div className="space-y-6">
+      <ModuleContextBanner
+        photoKey="ambulanceStaging"
+        badge="Live Incident Tracker"
+        title="Track Responder Acceptance, Movement & Resolution"
+        purpose="Monitor every submitted request from Pending to Assigned, In Progress, and Confirmed Resolved—or safely cancel/edit requests if needed."
+        tamilSummary="இது எதற்கு: உங்கள் உதவி கோரிக்கையை எந்த மீட்புக் குழு ஏற்றது, உதவி வருகிறதா என்பதை உடனுக்குடன் அறியலாம்."
+        highlights={['Live Assignment Updates', 'Edit Pending Requests', 'Safe Cancellation Confirm']}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-sb-navy">{t('citizen.myRequests')}</h1>

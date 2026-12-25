@@ -3,6 +3,7 @@ import { ShieldCheck, Users, UserX } from 'lucide-react';
 import { syncService } from '../../services/syncService';
 import { EmptyState } from '../../components/common/EmptyState';
 import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 import { useToast } from '../../contexts/ToastContext';
 
 export default function VolunteerManagement() {
@@ -38,6 +39,13 @@ export default function VolunteerManagement() {
 
   return (
     <div className="space-y-6">
+      <ModuleContextBanner
+        photoKey="volunteersSupplies"
+        badge="Credential Gate"
+        title="Verify Volunteers, Police, Ambulance & Rescue Credentials"
+        purpose="Check badge IDs and safety certifications before verifying responders. Only verified teams receive automatic incident locks and emergency dispatches."
+        tamilSummary="இது எதற்கு: தன்னார்வலர்கள், காவல், ஆம்புலன்ஸ் மற்றும் மீட்புக் குழுவினரின் சான்றுகளைச் சரிபார்த்து அனுமதிக்க."
+      />
       <div>
         <h1 className="text-2xl font-extrabold text-sb-navy">Multi-Responder Verification &amp; Credentials</h1>
         <p className="text-sm text-sb-muted">

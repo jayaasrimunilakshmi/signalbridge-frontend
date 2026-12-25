@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, Radio } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { volunteerService } from '../../services/volunteerService';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 
 export default function MyAvailability() {
   const { user, setUser } = useAuth();
@@ -28,6 +29,13 @@ export default function MyAvailability() {
 
   return (
     <div className="w-full space-y-6">
+      <ModuleContextBanner
+        photoKey="policeUnit"
+        badge="Duty Readiness"
+        title="Keep Your On-Duty Status & Service Area Accurate"
+        purpose="Set your current availability to Available, Busy, or Offline so coordinators and dispatch engines only alert active responders who can safely respond."
+        tamilSummary="இது எதற்கு: நீங்கள் உதவிக்குத் தயாராக உள்ளீர்களா (Available / Busy / Offline) என்பதை ஒருங்கிணைப்பாளருக்குத் தெரிவிக்க."
+      />
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
         <h1 className="flex items-center gap-2 text-2xl font-extrabold text-sb-navy">
           <Radio className="h-6 w-6 text-sb-blue" /> My Field Availability

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, MapPin, ShieldCheck, UserCheck } from 'lucide-react';
 import { syncService } from '../../services/syncService';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 import { useToast } from '../../contexts/ToastContext';
 
 export default function SmartDispatch() {
@@ -57,6 +58,13 @@ export default function SmartDispatch() {
 
   return (
     <div className="space-y-6">
+      <ModuleContextBanner
+        photoKey="controlRoom"
+        badge="Smart Dispatch Engine"
+        title="Match & Dispatch Primary and Backup Responders Safely"
+        purpose="Ranks verified Police, Ambulance, Rescue teams, and Volunteers by specialty, workload, and proximity so the right primary and backup teams are dispatched without conflict."
+        tamilSummary="இது எதற்கு: உதவித் தேவைப்படும் இடத்திற்கு தகுதியான காவல், ஆம்புலன்ஸ், மீட்புக் குழு மற்றும் தன்னார்வலர்களைத் தேர்வு செய்து அனுப்ப."
+      />
       <div className="rounded-2xl bg-sb-navy p-6 text-white shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>

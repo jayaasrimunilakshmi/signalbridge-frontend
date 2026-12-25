@@ -23,6 +23,7 @@ import { useNetwork } from '../../contexts/NetworkContext';
 import { requestService } from '../../services/requestService';
 import { saveOfflineRequest } from '../../offline/requestQueue';
 import { DeviceRelayPanel } from '../../components/relay/DeviceRelayPanel';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 import { useToast } from '../../contexts/ToastContext';
 
 const CATEGORIES = [
@@ -263,7 +264,15 @@ export default function CreateRequest() {
   }
 
   return (
-    <div className="w-full">
+    <div className="w-full space-y-5">
+      <ModuleContextBanner
+        photoKey="floodCyclone"
+        badge="Emergency Intake"
+        title="Send One SOS — Automatic Multi-Channel Delivery"
+        purpose="Submit your emergency once with category and landmark. Online, it notifies verified Police, Ambulance, Rescue, and Volunteers at once. Offline, it saves on your device for peer D2D relay and auto-sync."
+        tamilSummary="இது எதற்கு: அவசர உதவியை ஒருமுறை பதிவு செய்தால் இணையம் இல்லாதபோதும் சேமிக்கப்பட்டு அருகிலுள்ள மீட்புக் குழுக்களுக்கு அனுப்பப்படும்."
+        highlights={['Works Offline & Online', 'Routes to Multiple Responders', 'Zero Lost Requests']}
+      />
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl font-extrabold text-sb-navy">{t('citizen.createRequest')}</h1>

@@ -158,9 +158,13 @@ export default function CitizenDashboard() {
             )}
           </div>
           <p className="text-sb-text leading-relaxed">
-            Move to higher ground, shut off main electrical breakers if water enters indoors, and
-            submit ONE clear request with landmarks. For immediate life-threatening emergencies, dial{' '}
-            <strong>112 / 108 / 100</strong> whenever phone service is available.
+            <strong>What this dashboard does:</strong> Submit one SOS online or offline, track
+            which Police / Ambulance / Rescue / Volunteer team responded, and read safe shelter
+            alerts. Move to higher ground and dial <strong>112 / 108 / 100</strong> for immediate
+            life-threatening emergencies.
+          </p>
+          <p className="text-xs font-medium text-sb-blue">
+            இது எதற்கு: அவசர உதவியை உடனே கோரவும், உங்கள் கோரிக்கையை எந்த மீட்புக் குழு ஏற்றது என்பதை அறியவும் பயன்படுகிறது.
           </p>
         </div>
       </div>

@@ -5,6 +5,7 @@ import api from '../../services/api';
 import { requestService } from '../../services/requestService';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { DeviceRelayPanel } from '../../components/relay/DeviceRelayPanel';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function RequestDetails() {
@@ -48,6 +49,13 @@ export default function RequestDetails() {
 
   return (
     <div className="space-y-6">
+      <ModuleContextBanner
+        photoKey="waterRescueBoat"
+        badge="Incident Timeline"
+        title="Responder Acknowledgements & D2D Delivery Proof"
+        purpose="Inspect full verification notes, assigned primary/backup teams, uploaded photos/documents, and every device relay hop for this emergency."
+        tamilSummary="இது எதற்கு: இந்த அவசர உதவியை ஏற்ற குழுவினர், இணைக்கப்பட்ட புகைப்படங்கள் மற்றும் சாதன ரிலே வரலாற்றைப் பார்க்க."
+      />
       <Link
         to="/citizen/requests"
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-sb-blue hover:underline"

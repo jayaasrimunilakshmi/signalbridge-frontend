@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import { syncService } from '../../services/syncService';
 import { CardListSkeleton } from '../../components/common/DashboardPrimitives';
+import { ModuleContextBanner } from '../../components/common/ModuleContextBanner';
 import { useToast } from '../../contexts/ToastContext';
 
 function BarGroup({ title, dataMap }) {
@@ -59,6 +60,13 @@ export default function Analytics() {
 
   return (
     <div className="space-y-6">
+      <ModuleContextBanner
+        photoKey="controlRoom"
+        badge="Operational Reports"
+        title="Inspect Live Category Breakdown, Urgency Load & Export Telemetry"
+        purpose="Download JSON summaries for situation briefings and inspect live breakdowns by request category, severity, and completion count."
+        tamilSummary="இது எதற்கு: அனைத்து அவசர கோரிக்கைகளின் வகை, நிலை மற்றும் அறிக்கைகளை பதிவிறக்கம் செய்ய."
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-sb-navy">Analytics & Operational Reports</h1>
