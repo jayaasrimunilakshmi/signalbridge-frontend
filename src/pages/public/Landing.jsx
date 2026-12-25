@@ -57,14 +57,10 @@ export default function Landing() {
   const storyProgressRef = useRef(0);
   const progressBarRef = useRef(null);
 
-  const [webglReady, setWebglReady] = useState(false);
+  const [webglReady] = useState(() => (typeof window !== 'undefined' ? checkWebGL() : false));
   const [activeScene, setActiveScene] = useState(0);
   const [stats, setStats] = useState(null);
   const [statsError, setStatsError] = useState(false);
-
-  useEffect(() => {
-    setWebglReady(checkWebGL());
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -104,19 +100,27 @@ export default function Landing() {
         });
       }
 
-      gsap.from('.gsap-stagger-card', {
-        y: 24,
-        opacity: 0,
-        duration: 0.55,
-        stagger: 0.08,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: '.gsap-innovations-grid',
-          start: 'top 82%',
-          once: true,
+      ScrollTrigger.create({
+        trigger: '.gsap-innovations-grid',
+        start: 'top 95%',
+        once: true,
+        onEnter: () => {
+          gsap.fromTo(
+            '.gsap-stagger-card',
+            { y: 18, opacity: 0.35 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.45,
+              stagger: 0.06,
+              ease: 'power2.out',
+              clearProps: 'transform,opacity',
+            }
+          );
         },
       });
     }, rootRef);
+    ScrollTrigger.refresh();
     return () => ctx.revert();
   }, [prefersReducedMotion, interactive3DEnabled]);
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Line, Sparkles } from '@react-three/drei';
 import { useReducedMotion } from 'framer-motion';
@@ -757,16 +757,12 @@ export default function HeroNetwork3D({
   compact = false,
 }) {
   const prefersReducedMotion = useReducedMotion();
-  const [webglReady, setWebglReady] = useState(false);
+  const [webglReady] = useState(() => (typeof window !== 'undefined' ? detectWebGLSupport() : false));
   const [internalScene, setInternalScene] = useState(0);
   const localProgressRef = useRef(0);
 
   const activeScene = controlledScene !== undefined ? controlledScene : internalScene;
   const progressRef = externalProgressRef || localProgressRef;
-
-  useEffect(() => {
-    setWebglReady(detectWebGLSupport());
-  }, []);
 
   const handleSceneChange = (idx) => {
     setInternalScene(idx);
