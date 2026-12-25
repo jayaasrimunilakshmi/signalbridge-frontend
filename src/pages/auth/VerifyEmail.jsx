@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, MailCheck, AlertCircle } from 'lucide-react';
 import { authService } from '../../services/authService';
+import { extractApiErrorMessage } from '../../config/apiConfig';
 
 // Deduplicates auto-verification across React 18 StrictMode double-mounts in dev
 const verificationRequests = new Map();
@@ -16,10 +17,18 @@ function verifyEmailOnce(token) {
 export default function VerifyEmail() {
   const [searchParams] = useSearchParams();
   const urlToken = searchParams.get('token') || '';
+  const urlEmail = searchParams.get('email') || '';
   const [token, setToken] = useState(urlToken);
-  const [resendEmail, setResendEmail] = useState('');
+  const [resendEmail, setResendEmail] = useState(urlEmail);
   const [status, setStatus] = useState({ type: '', message: '' });
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+
+  useEffect(() => {
+    if (urlEmail) {
+      setResendEmail(urlEmail);
+    }
+  }, [urlEmail]);
 
   useEffect(() => {
     if (!urlToken) return;
@@ -36,7 +45,7 @@ export default function VerifyEmail() {
         if (active) {
           setStatus({
             type: 'error',
-            message: err?.response?.data?.message || 'Verification failed or link expired.',
+            message: extractApiErrorMessage(err, 'Verification failed or link expired.'),
           });
         }
       })
@@ -58,7 +67,7 @@ export default function VerifyEmail() {
     } catch (err) {
       setStatus({
         type: 'error',
-        message: err?.response?.data?.message || 'Verification failed.',
+        message: extractApiErrorMessage(err, 'Verification failed or link expired.'),
       });
     } finally {
       setLoading(false);
@@ -68,17 +77,35 @@ export default function VerifyEmail() {
   const handleResend = async (e) => {
     e.preventDefault();
     if (!resendEmail.trim()) return;
+    setResending(true);
     try {
       const res = await authService.resendVerification(resendEmail.trim());
-      const devTok = res?.data?.devVerificationToken;
+      const devTok = res?.data?.devVerificationToken || res?.data?.emailDelivery?.devVerificationToken;
+      const delivered = res?.data?.emailDelivery?.delivered !== false;
+
+      if (!delivered) {
+        setStatus({
+          type: 'error',
+          message:
+            res?.message ||
+            res?.data?.emailDelivery?.error ||
+            'Email delivery service is not configured on the server yet.',
+        });
+      } else {
+        setStatus({
+          type: 'info',
+          message: devTok
+            ? `Verification link re-issued (local dev token: ${devTok}).`
+            : 'If an unverified account exists for that email, a fresh verification link was sent to your inbox.',
+        });
+      }
+    } catch (err) {
       setStatus({
-        type: 'info',
-        message: devTok
-          ? `Verification link re-issued (dev token: ${devTok}).`
-          : 'If an unverified account exists for that email, a new link was sent.',
+        type: 'error',
+        message: extractApiErrorMessage(err, 'Unable to resend verification right now.'),
       });
-    } catch {
-      setStatus({ type: 'error', message: 'Unable to resend verification right now.' });
+    } finally {
+      setResending(false);
     }
   };
 
@@ -94,6 +121,8 @@ export default function VerifyEmail() {
 
         {status.message && (
           <div
+            role="alert"
+            aria-live="polite"
             className={`mt-4 flex items-start gap-2 rounded-xl border p-3.5 text-sm ${
               status.type === 'success'
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
@@ -121,8 +150,11 @@ export default function VerifyEmail() {
         ) : (
           <>
             <form onSubmit={handleManualVerify} className="mt-5 space-y-3">
-              <label className="block text-xs font-semibold text-sb-muted">Verification Token</label>
+              <label htmlFor="verify-token" className="block text-xs font-semibold text-sb-muted">
+                Verification Token
+              </label>
               <input
+                id="verify-token"
                 type="text"
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
@@ -132,18 +164,24 @@ export default function VerifyEmail() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-sb-navy px-4 py-2.5 text-sm font-bold text-white"
+                className="w-full rounded-xl bg-sb-navy px-4 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Verify Email
+                {loading ? 'Verifying...' : 'Verify Email'}
               </button>
             </form>
 
-            <form onSubmit={handleResend} className="mt-6 border-t border-slate-100 pt-5 space-y-3">
-              <label className="block text-xs font-semibold text-sb-muted">
+            <form onSubmit={handleResend} className="mt-6 space-y-3 border-t border-slate-100 pt-5">
+              <label htmlFor="resend-email" className="block text-xs font-semibold text-sb-muted">
                 Need a fresh verification link?
               </label>
               <input
+                id="resend-email"
                 type="email"
+                autoComplete="username"
+                spellCheck={false}
+                autoCapitalize="none"
+                autoCorrect="off"
+                required
                 value={resendEmail}
                 onChange={(e) => setResendEmail(e.target.value)}
                 placeholder="Enter your registered email"
@@ -151,9 +189,10 @@ export default function VerifyEmail() {
               />
               <button
                 type="submit"
-                className="w-full rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-sb-text hover:bg-slate-50"
+                disabled={resending}
+                className="w-full rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-sb-text hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Resend Verification Email
+                {resending ? 'Sending...' : 'Resend Verification Email'}
               </button>
             </form>
           </>

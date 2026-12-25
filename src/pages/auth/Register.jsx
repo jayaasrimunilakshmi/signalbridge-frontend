@@ -18,6 +18,8 @@ export default function Register() {
     : 'citizen';
 
   const [serverError, setServerError] = useState('');
+  const [serverErrorCode, setServerErrorCode] = useState('');
+  const [lastSubmittedEmail, setLastSubmittedEmail] = useState('');
   const [successData, setSuccessData] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -47,6 +49,8 @@ export default function Register() {
 
   const onSubmit = async (values) => {
     setServerError('');
+    setServerErrorCode('');
+    setLastSubmittedEmail(values.email || '');
     try {
       const trainingCertifications = (values.certificationsText || '')
         .split(',')
@@ -61,6 +65,7 @@ export default function Register() {
       const res = await authService.register(payload);
       setSuccessData(res?.data || {});
     } catch (err) {
+      setServerErrorCode(err?.response?.data?.code || '');
       setServerError(
         extractApiErrorMessage(
           err,
@@ -74,6 +79,7 @@ export default function Register() {
     const registeredUser = successData?.user || {};
     const devToken = successData?.emailDelivery?.devVerificationToken;
     const isAutoVerified = Boolean(registeredUser.isEmailVerified);
+    const isDelivered = successData?.emailDelivery?.delivered !== false;
     const isPreviewOnly = Boolean(successData?.emailDelivery?.previewOnly);
     const isResponder = ['volunteer', 'police', 'ambulance', 'rescue'].includes(registeredUser.role);
 
@@ -84,15 +90,26 @@ export default function Register() {
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <h1 className="mt-4 text-2xl font-extrabold text-sb-navy">
-            {isAutoVerified ? 'Account created' : 'Check your email'}
+            {isAutoVerified ? 'Account created' : isDelivered ? 'Check your email' : 'Account created (verification pending)'}
           </h1>
           <p className="mt-2 text-sm text-sb-muted">
             {isAutoVerified
               ? 'Your SignalBridge account has been registered and activated. You can sign in now.'
-              : isPreviewOnly && !devToken
-              ? 'Your account has been created, and email verification is required before signing in. Automated email delivery is not configured on this server yet.'
-              : 'Your account has been created. Please verify your email address before signing in.'}
+              : isDelivered && !isPreviewOnly
+              ? `We sent a verification link to ${registeredUser.email}. Open your inbox (or spam folder) and verify your email before signing in.`
+              : isPreviewOnly && devToken
+              ? 'Your account has been created. Use the local development verification button below before signing in.'
+              : 'Your account has been saved in the database, but the verification email could not be sent right now because server email delivery (SMTP/SES) is not configured yet.'}
           </p>
+
+          {!isAutoVerified && !isDelivered && (
+            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
+              <p className="font-semibold">Action required to activate your account:</p>
+              <p className="mt-1">
+                Once SMTP/SES email delivery is configured (or demo auto-verify is enabled) on the backend, you can request a verification link using the button below without re-registering.
+              </p>
+            </div>
+          )}
 
           {isResponder && (
             <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-3.5 text-xs text-sb-navy">
@@ -106,10 +123,9 @@ export default function Register() {
 
           {devToken && !isAutoVerified && (
             <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
-              <p className="font-bold">Local Development Email Fallback Active (AWS SES not configured)</p>
+              <p className="font-bold">Local Development Email Fallback Active (AWS SES / SMTP not configured)</p>
               <p className="mt-1">
-                In production, Amazon SES sends this link to your inbox. For local testing, click
-                below to verify immediately:
+                In production, configured SMTP or Amazon SES sends this link to your inbox. For local testing, click below to verify immediately:
               </p>
               <Link
                 to={`/verify-email?token=${encodeURIComponent(devToken)}`}
@@ -120,13 +136,21 @@ export default function Register() {
             </div>
           )}
 
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
               to="/login"
               className="inline-flex items-center rounded-xl bg-sb-blue px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-600"
             >
               Proceed to Sign In →
             </Link>
+            {!isAutoVerified && (
+              <Link
+                to={`/verify-email${registeredUser.email ? `?email=${encodeURIComponent(registeredUser.email)}` : ''}`}
+                className="inline-flex items-center rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-sb-navy hover:bg-slate-50"
+              >
+                Resend Verification Email
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -169,7 +193,20 @@ export default function Register() {
               aria-live="polite"
               className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"
             >
-              {serverError}
+              <p>{serverError}</p>
+              {serverErrorCode === 'REGISTRATION_CONFLICT' && (
+                <div className="mt-2 flex flex-wrap gap-3 border-t border-rose-200/80 pt-2 text-xs">
+                  <Link to="/login" className="font-semibold text-sb-blue underline hover:text-sb-navy">
+                    Sign in →
+                  </Link>
+                  <Link
+                    to={`/verify-email${lastSubmittedEmail ? `?email=${encodeURIComponent(lastSubmittedEmail)}` : ''}`}
+                    className="font-semibold text-sb-blue underline hover:text-sb-navy"
+                  >
+                    Resend verification email →
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 

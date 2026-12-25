@@ -15,6 +15,8 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const [error, setError] = useState('');
+  const [errorCode, setErrorCode] = useState('');
+  const [attemptedEmail, setAttemptedEmail] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
   const {
@@ -48,6 +50,8 @@ export default function Login() {
 
   const onSubmit = async (values) => {
     setError('');
+    setErrorCode('');
+    setAttemptedEmail(values.email || '');
     clearSessionNotice();
     try {
       const user = await login(values);
@@ -58,6 +62,7 @@ export default function Login() {
         navigate(getRoleDashboard(user.role), { replace: true });
       }
     } catch (err) {
+      setErrorCode(err?.response?.data?.code || '');
       setError(extractApiErrorMessage(err, 'Invalid email or password.'));
     }
   };
@@ -101,7 +106,17 @@ export default function Login() {
               aria-live="polite"
               className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"
             >
-              {error}
+              <p>{error}</p>
+              {errorCode === 'EMAIL_NOT_VERIFIED' && (
+                <div className="mt-2 border-t border-rose-200/80 pt-2 text-xs">
+                  <Link
+                    to={`/verify-email${attemptedEmail ? `?email=${encodeURIComponent(attemptedEmail)}` : ''}`}
+                    className="font-semibold text-sb-blue underline hover:text-sb-navy"
+                  >
+                    Resend verification email or enter verification token →
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 
