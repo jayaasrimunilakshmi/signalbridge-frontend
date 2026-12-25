@@ -2,43 +2,47 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
+  Bluetooth,
   CheckCircle2,
   Cloud,
   FlaskConical,
-  QrCode,
+  Radio,
   RotateCcw,
   ShieldCheck,
   Smartphone,
   Wifi,
   WifiOff,
 } from 'lucide-react';
-import { generateQrDataUrl } from '../../offline/qrService';
+import { sha256Hex } from '../../utils/sha256';
 
-const DEMO_PHONES = [
-  { id: 'SB-SIM-A1', label: 'Phone A', role: 'Offline Citizen (Dead Zone)', online: false },
-  { id: 'SB-SIM-B2', label: 'Phone B', role: 'Neighbor Carrier (Offline)', online: false },
-  { id: 'SB-SIM-C3', label: 'Phone C', role: 'Field Volunteer (Offline)', online: false },
-  { id: 'SB-SIM-D4', label: 'Phone D', role: 'Connected Edge Device', online: true },
+const DEMO_NODES = [
+  { id: 'SB-SIM-A1', label: 'Phone A', role: 'Citizen (Dead Zone)', channel: 'IndexedDB', online: false },
+  { id: 'SB-SIM-B2', label: 'Phone B', role: 'Peer Carrier (BLE GATT)', channel: 'ble_gatt', online: false },
+  { id: 'SB-SIM-C3', label: 'Phone C', role: 'Volunteer (Field Mesh)', channel: 'broadcast_channel', online: false },
+  { id: 'SB-SIM-GW4', label: 'Gateway D', role: 'Shelter Gateway (Connected)', channel: 'shelter_gateway', online: true },
 ];
 
 const PRESETS = [
   {
-    label: 'Water (EN)',
-    category: 'water',
-    description: '8 residents stranded on 2nd floor need clean drinking water.',
+    label: 'Flood Rescue (EN)',
+    category: 'rescue',
+    description: '6 residents stranded on second floor rooftop by rising river water.',
     approximateLocation: 'Velachery Ward 14 School',
+    responders: ['Rescue Team (Priority)', 'Verified Trained Volunteers', 'Police (Perimeter)', 'Ambulance (Medical Standby)'],
   },
   {
     label: 'Medical (TA)',
     category: 'medical',
     description: 'வேளச்சேரி பள்ளியில் முதியவருக்கு இன்சுலின் மற்றும் முதலுதவி தேவை.',
     approximateLocation: 'Velachery Main Road',
+    responders: ['Ambulance / EMS (Priority)', 'Trained Medical Volunteers', 'Police (Escort)'],
   },
   {
-    label: 'Shelter (EN)',
-    category: 'shelter',
-    description: 'Roof damaged by floodwater; 5 children need dry shelter.',
-    approximateLocation: 'Adyar Riverbank Block C',
+    label: 'Public Safety (EN)',
+    category: 'police',
+    description: 'Downed power line blocking evacuation road; crowd traffic stalled.',
+    approximateLocation: 'Adyar Bridge Approach',
+    responders: ['Police Unit (Priority)', 'Disaster Rescue Crew'],
   },
 ];
 
@@ -46,47 +50,61 @@ const SIM_UUID = '7b4b84b2-4e8d-4d62-9e3c-1102a74e5501';
 
 export default function InteractiveRelayDemo() {
   const prefersReducedMotion = useReducedMotion();
-  const [category, setCategory] = useState('water');
+  const [category, setCategory] = useState('rescue');
   const [description, setDescription] = useState(PRESETS[0].description);
   const [location, setLocation] = useState(PRESETS[0].approximateLocation);
-  const [hopIndex, setHopIndex] = useState(0); // 0..3 phones, 4 = synced to cloud simulation
-  const [qrResult, setQrResult] = useState(null);
+  const [hopIndex, setHopIndex] = useState(0);
+  const [checksum, setChecksum] = useState('computing...');
   const [baseTimestamp] = useState(() => new Date().toISOString());
 
   const activeHops = useMemo(() => {
     const count = Math.min(4, hopIndex + 1);
-    return DEMO_PHONES.slice(0, count).map((phone, idx) => ({
-      d: phone.id,
+    return DEMO_NODES.slice(0, count).map((node, idx) => ({
+      d: node.id,
+      c: node.channel,
       t: new Date(Date.parse(baseTimestamp) + idx * 45000).toISOString(),
     }));
   }, [hopIndex, baseTimestamp]);
 
-  const simRequest = useMemo(
-    () => ({
-      requestId: SIM_UUID,
+  const simEnvelope = useMemo(() => {
+    const deliveryState =
+      hopIndex === 0
+        ? 'WAITING_FOR_CONNECTION'
+        : hopIndex < 3
+        ? 'RELAYED_TO_DEVICE'
+        : hopIndex === 3
+        ? 'SYNCED_TO_SERVER'
+        : 'RECEIVED_BY_RESPONDER';
+
+    return {
+      v: 2,
+      incidentId: SIM_UUID,
       category,
       description: description.trim().length >= 5 ? description.trim() : 'Emergency SOS simulation sample',
       approximateLocation: location.trim().length >= 2 ? location.trim() : 'Simulated Zone 1',
-      offlineCreatedAt: baseTimestamp,
-      qrPayloadVersion: 2,
+      deliveryState,
+      createdAt: baseTimestamp,
       hops: activeHops,
-    }),
-    [category, description, location, baseTimestamp, activeHops]
-  );
+    };
+  }, [category, description, location, baseTimestamp, activeHops, hopIndex]);
 
   useEffect(() => {
     let active = true;
-    generateQrDataUrl(simRequest)
-      .then((res) => {
-        if (active) setQrResult(res);
-      })
-      .catch(() => {
-        if (active) setQrResult(null);
-      });
+    const canonical = `${simEnvelope.v}|${simEnvelope.incidentId}|${simEnvelope.category}|${simEnvelope.description}|${simEnvelope.approximateLocation}|${simEnvelope.createdAt}`;
+    sha256Hex(canonical).then((hex) => {
+      if (active) setChecksum(hex.slice(0, 24));
+    });
     return () => {
       active = false;
     };
-  }, [simRequest]);
+  }, [simEnvelope]);
+
+  const matchedResponders = useMemo(() => {
+    const presetMatch = PRESETS.find((p) => p.category === category);
+    if (presetMatch) return presetMatch.responders;
+    if (category === 'medical') return ['Ambulance / EMS (Priority)', 'Medical Volunteers'];
+    return ['Verified Community Volunteers (Priority)', 'Disaster Rescue Standby'];
+  }, [category]);
 
   const applyPreset = (preset) => {
     setCategory(preset.category);
@@ -99,21 +117,21 @@ export default function InteractiveRelayDemo() {
     setHopIndex((prev) => Math.min(4, prev + 1));
   };
 
-  const currentPhone = DEMO_PHONES[Math.min(3, hopIndex)];
-  const isSynced = hopIndex >= 4;
+  const currentNode = DEMO_NODES[Math.min(3, hopIndex)];
+  const isAcked = hopIndex >= 4;
 
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-5">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900">
-            <FlaskConical className="h-3.5 w-3.5 text-sb-amber" /> Interactive Simulation — No Real Request Created
+            <FlaskConical className="h-3.5 w-3.5 text-sb-amber" /> Interactive Simulation — No Real Emergency Dispatched
           </span>
           <h2 className="mt-2.5 text-2xl font-extrabold text-sb-navy">
-            Try the Multi-Hop QR Relay Simulator
+            Simulate Store-and-Forward D2D &amp; Multi-Responder Routing
           </h2>
           <p className="mt-1 text-sm text-sb-muted">
-            Type an SOS message, inspect the live SHA-256 v2 QR code, and tap to hop it from Phone A through Phone D.
+            Test how a single offline SOS hops via BLE GATT / peer broadcast / shelter gateway and routes simultaneously to relevant responder units.
           </p>
         </div>
 
@@ -127,10 +145,10 @@ export default function InteractiveRelayDemo() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        {/* Left: SOS Input + Phone Hop Stepper */}
+        {/* Left: Input + Node Chain */}
         <div className="space-y-5 lg:col-span-7">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-sb-muted">Quick presets:</span>
+            <span className="text-xs font-bold text-sb-muted">Scenario presets:</span>
             {PRESETS.map((p) => (
               <button
                 key={p.label}
@@ -151,11 +169,12 @@ export default function InteractiveRelayDemo() {
                 onChange={(e) => setCategory(e.target.value)}
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
               >
-                <option value="water">Water</option>
-                <option value="medical">Medical</option>
-                <option value="food">Food</option>
+                <option value="rescue">Flood / Water Rescue</option>
+                <option value="medical">Medical / EMS</option>
+                <option value="police">Police / Safety</option>
+                <option value="water">Drinking Water</option>
                 <option value="shelter">Shelter</option>
-                <option value="other">Other</option>
+                <option value="food">Food</option>
               </select>
             </div>
 
@@ -182,11 +201,11 @@ export default function InteractiveRelayDemo() {
             />
           </div>
 
-          {/* 4-Phone Relay Hop Chain */}
+          {/* 4-Node Store-and-Forward Chain */}
           <div className="rounded-2xl border border-slate-200 bg-sb-bg p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-sb-navy">
-                Relay Hop Chain (Tap a Phone or Advance Step)
+                Store-and-Forward Hop Simulation
               </span>
               <span className="text-xs font-semibold text-sb-blue">
                 Hops recorded: {activeHops.length - 1}
@@ -194,12 +213,12 @@ export default function InteractiveRelayDemo() {
             </div>
 
             <div className="mt-3 grid gap-2 sm:grid-cols-4">
-              {DEMO_PHONES.map((phone, idx) => {
+              {DEMO_NODES.map((node, idx) => {
                 const reached = idx <= hopIndex;
-                const current = idx === hopIndex && !isSynced;
+                const current = idx === hopIndex && !isAcked;
                 return (
                   <button
-                    key={phone.id}
+                    key={node.id}
                     type="button"
                     onClick={() => setHopIndex(idx)}
                     className={`relative rounded-xl border p-3 text-left transition ${
@@ -211,19 +230,19 @@ export default function InteractiveRelayDemo() {
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <Smartphone
-                        className={`h-4 w-4 ${
-                          current ? 'text-sb-blue' : reached ? 'text-sb-success' : 'text-slate-400'
-                        }`}
-                      />
-                      {phone.online ? (
+                      {idx === 1 ? (
+                        <Bluetooth className={`h-4 w-4 ${current ? 'text-sb-blue' : 'text-sb-muted'}`} />
+                      ) : (
+                        <Smartphone className={`h-4 w-4 ${current ? 'text-sb-blue' : 'text-sb-muted'}`} />
+                      )}
+                      {node.online ? (
                         <Wifi className="h-3.5 w-3.5 text-sb-success" />
                       ) : (
                         <WifiOff className="h-3.5 w-3.5 text-sb-amber" />
                       )}
                     </div>
-                    <p className="mt-2 text-xs font-extrabold text-sb-navy">{phone.label}</p>
-                    <p className="text-[11px] text-sb-muted">{phone.role}</p>
+                    <p className="mt-2 text-xs font-extrabold text-sb-navy">{node.label}</p>
+                    <p className="text-[11px] text-sb-muted">{node.role}</p>
                   </button>
                 );
               })}
@@ -231,13 +250,13 @@ export default function InteractiveRelayDemo() {
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <div className="text-xs text-sb-muted">
-                {isSynced ? (
+                {isAcked ? (
                   <span className="inline-flex items-center gap-1.5 font-bold text-sb-success">
-                    <CheckCircle2 className="h-4 w-4" /> Simulated upload complete — queued for coordinator review!
+                    <CheckCircle2 className="h-4 w-4" /> Responder ACK simulated — primary dispatch locked!
                   </span>
                 ) : (
                   <span>
-                    Currently on <strong>{currentPhone.label}</strong> ({currentPhone.id})
+                    Currently stored on <strong>{currentNode.label}</strong> ({currentNode.id})
                   </span>
                 )}
               </div>
@@ -245,24 +264,24 @@ export default function InteractiveRelayDemo() {
               <button
                 type="button"
                 onClick={nextStep}
-                disabled={isSynced}
+                disabled={isAcked}
                 className="inline-flex items-center gap-2 rounded-xl bg-sb-navy px-4 py-2.5 text-xs font-bold text-white transition hover:bg-sb-midnight disabled:opacity-50"
               >
                 {hopIndex < 3 ? (
                   <>
-                    <QrCode className="h-4 w-4 text-sb-amber" />
-                    Hop QR to {DEMO_PHONES[hopIndex + 1].label}
+                    <Radio className="h-4 w-4 text-sb-amber" />
+                    Forward via {DEMO_NODES[hopIndex + 1].channel} to {DEMO_NODES[hopIndex + 1].label}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </>
                 ) : hopIndex === 3 ? (
                   <>
                     <Cloud className="h-4 w-4 text-sb-sky" />
-                    Simulate Cloud Sync
+                    Simulate Multi-Responder Dispatch ACK
                     <ArrowRight className="h-3.5 w-3.5" />
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="h-4 w-4 text-sb-success" /> Simulation Synced
+                    <CheckCircle2 className="h-4 w-4 text-sb-success" /> Responder ACK Simulated
                   </>
                 )}
               </button>
@@ -270,46 +289,54 @@ export default function InteractiveRelayDemo() {
           </div>
         </div>
 
-        {/* Right: Live Generated QR Code + Checksummed Payload */}
+        {/* Right: Multi-Responder Routing + Packet JSON */}
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-sb-midnight p-5 text-white lg:col-span-5">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-sb-sky">
-                Live v2 QR Code Output
+                Multi-Responder Routing Output
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-                <ShieldCheck className="h-3 w-3" /> SHA-256 Checksum
+                <ShieldCheck className="h-3 w-3" /> SHA-256 Verified
               </span>
             </div>
 
-            <div className="mt-4 flex justify-center">
-              {qrResult?.dataUrl ? (
-                <motion.div
-                  key={hopIndex}
-                  initial={prefersReducedMotion ? false : { scale: 0.94, opacity: 0.7 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ duration: 0.25 }}
-                  className="rounded-2xl bg-white p-3 shadow-lg"
+            <div className="mt-4 space-y-2">
+              {matchedResponders.map((unit) => (
+                <div
+                  key={unit}
+                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs"
                 >
-                  <img
-                    src={qrResult.dataUrl}
-                    alt={`Simulated SignalBridge QR payload at hop ${hopIndex + 1}`}
-                    className="h-44 w-44"
-                  />
-                </motion.div>
-              ) : (
-                <div className="h-48 w-48 animate-pulse rounded-2xl bg-white/10" />
-              )}
+                  <span className="font-semibold text-slate-100">{unit}</span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                      isAcked
+                        ? 'bg-emerald-500/25 text-emerald-300'
+                        : hopIndex >= 3
+                        ? 'bg-sky-500/25 text-sky-300'
+                        : 'bg-amber-500/20 text-amber-200'
+                    }`}
+                  >
+                    {isAcked ? 'Acknowledged' : hopIndex >= 3 ? 'Notified' : 'Queued Offline'}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
 
           <div className="mt-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Encoded Compact Payload (Zero PII)
+              D2D Store-and-Forward Envelope (Zero PII)
             </p>
-            <pre className="mt-1.5 max-h-36 overflow-auto rounded-xl bg-black/40 p-3 font-mono text-[11px] text-sky-200">
-              {qrResult ? JSON.stringify(qrResult.payload, null, 2) : 'Generating...'}
-            </pre>
+            <motion.pre
+              key={hopIndex}
+              initial={prefersReducedMotion ? false : { opacity: 0.7 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2 }}
+              className="mt-1.5 max-h-48 overflow-auto rounded-xl bg-black/40 p-3 font-mono text-[11px] text-sky-200"
+            >
+              {JSON.stringify({ ...simEnvelope, checksum }, null, 2)}
+            </motion.pre>
           </div>
         </div>
       </div>

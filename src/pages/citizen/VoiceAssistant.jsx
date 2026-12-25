@@ -16,7 +16,7 @@ import { useNetwork } from '../../contexts/NetworkContext';
 import { extractStructuredVoiceRequest } from '../../features/voice-assistant/voiceParser';
 import { requestService } from '../../services/requestService';
 import { saveOfflineRequest } from '../../offline/requestQueue';
-import { QRGeneratorPanel } from '../../components/qr/QRGeneratorPanel';
+import { DeviceRelayPanel } from '../../components/relay/DeviceRelayPanel';
 
 export default function VoiceAssistant() {
   const { user } = useAuth();
@@ -245,7 +245,7 @@ export default function VoiceAssistant() {
             </Link>
           </div>
         </div>
-        <QRGeneratorPanel request={createdRecord} />
+        <DeviceRelayPanel request={createdRecord} />
       </div>
     );
   }
@@ -372,6 +372,8 @@ export default function VoiceAssistant() {
               onChange={(e) => setCategory(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-semibold"
             >
+              <option value="rescue">{t('categories.rescue')}</option>
+              <option value="police">{t('categories.police')}</option>
               <option value="food">{t('categories.food')}</option>
               <option value="water">{t('categories.water')}</option>
               <option value="shelter">{t('categories.shelter')}</option>
@@ -428,7 +430,7 @@ export default function VoiceAssistant() {
             onClick={() => submitRequest(true)}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-sb-amber px-5 py-4 text-sm font-bold text-sb-navy hover:bg-amber-400"
           >
-            <WifiOff className="h-4 w-4" /> Save Offline & Generate QR
+            <WifiOff className="h-4 w-4" /> Save Locally Offline (Auto-Sync &amp; D2D)
           </button>
         </div>
       </div>

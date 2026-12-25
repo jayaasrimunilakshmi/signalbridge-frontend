@@ -387,6 +387,9 @@ function AtmosphericRain({ stormActive }) {
 function HeroWorldScene({ viewMode, stormActive, pointerRef }) {
   const cloudGroupRef = useRef();
   const packetRef = useRef();
+  const boatRef = useRef();
+  const vehicleBeaconRef = useRef();
+  const citizenBeaconMatRefs = [useRef(), useRef()];
 
   const camState = useMemo(
     () => ({
@@ -424,6 +427,17 @@ function HeroWorldScene({ viewMode, stormActive, pointerRef }) {
     return curve.getPoints(24).map((v) => [v.x, v.y, v.z]);
   }, []);
 
+  const citizenSosCurve = useMemo(() => {
+    const houseY = 0.28;
+    const stationY = getTerrainHeight(-2.6, 1.3) + 0.7;
+    const curve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(0.15, houseY, 0.85),
+      new THREE.Vector3(-1.2, 1.4, 1.15),
+      new THREE.Vector3(-2.6, stationY, 1.3)
+    );
+    return curve.getPoints(20).map((v) => [v.x, v.y, v.z]);
+  }, []);
+
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
@@ -438,6 +452,21 @@ function HeroWorldScene({ viewMode, stormActive, pointerRef }) {
       linkCurve.curve.getPoint(cycle, camState.packetVec);
       packetRef.current.position.copy(camState.packetVec);
     }
+
+    if (boatRef.current) {
+      boatRef.current.position.x = -0.9 + Math.sin(t * 0.24) * 0.75;
+      boatRef.current.position.y = -0.31 + Math.sin(t * 1.4) * 0.015;
+    }
+
+    if (vehicleBeaconRef.current) {
+      vehicleBeaconRef.current.emissiveIntensity = 0.85 + 0.75 * Math.sin(t * 2.4);
+    }
+
+    citizenBeaconMatRefs.forEach((matRef, idx) => {
+      if (matRef.current) {
+        matRef.current.emissiveIntensity = 0.75 + 0.75 * Math.sin(t * 2.1 + idx * 1.3);
+      }
+    });
 
     camState.targetPos.set(
       preset.pos[0] + pointerRef.current.x * 0.55 + Math.sin(t * 0.22) * 0.16,
@@ -498,6 +527,77 @@ function HeroWorldScene({ viewMode, stormActive, pointerRef }) {
         </mesh>
       </group>
 
+      {/* Emergency Response Vehicle (Ambulance / Police Command Unit) on High Shoulder */}
+      <group position={[-3.6, getTerrainHeight(-3.6, 2.05) + 0.18, 2.05]} rotation={[0, 0.35, 0]}>
+        <mesh position={[0, 0.08, 0]}>
+          <boxGeometry args={[0.78, 0.24, 0.36]} />
+          <meshStandardMaterial color="#e2e8f0" metalness={0.35} roughness={0.35} />
+        </mesh>
+        <mesh position={[0.3, 0.04, 0]}>
+          <boxGeometry args={[0.24, 0.17, 0.33]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.4} roughness={0.35} />
+        </mesh>
+        <mesh position={[0.05, 0.23, 0]}>
+          <boxGeometry args={[0.22, 0.05, 0.26]} />
+          <meshStandardMaterial
+            ref={vehicleBeaconRef}
+            color="#38bdf8"
+            emissive="#ef4444"
+            emissiveIntensity={1.1}
+          />
+        </mesh>
+      </group>
+
+      {/* Partially Submerged Flooded Homes with Citizen SOS Beacons */}
+      {[
+        { pos: [0.15, -0.18, 0.85], rot: 0.2, beaconIdx: 0 },
+        { pos: [2.6, -0.16, 1.45], rot: -0.3, beaconIdx: 1 },
+      ].map((home) => (
+        <group key={home.beaconIdx} position={home.pos} rotation={[0, home.rot, 0]}>
+          <mesh position={[0, 0.14, 0]}>
+            <boxGeometry args={[0.72, 0.34, 0.56]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.2} roughness={0.7} />
+          </mesh>
+          <mesh position={[0, 0.36, 0]} rotation={[0, Math.PI / 4, 0]}>
+            <coneGeometry args={[0.48, 0.22, 4]} />
+            <meshStandardMaterial color="#334155" metalness={0.3} roughness={0.6} />
+          </mesh>
+          <mesh position={[0, 0.5, 0]}>
+            <sphereGeometry args={[0.055, 10, 10]} />
+            <meshStandardMaterial
+              ref={citizenBeaconMatRefs[home.beaconIdx]}
+              color="#f87171"
+              emissive="#ef4444"
+              emissiveIntensity={1.3}
+            />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Swift-Water Rescue Boat & Crew navigating flood channel */}
+      <group ref={boatRef} position={[-0.9, -0.31, 0.55]} rotation={[0, 0.28, 0]}>
+        <mesh>
+          <boxGeometry args={[0.68, 0.11, 0.32]} />
+          <meshStandardMaterial color="#f59e0b" metalness={0.2} roughness={0.5} />
+        </mesh>
+        {[-0.12, 0.12].map((bx, i) => (
+          <group key={i} position={[bx, 0.11, 0]}>
+            <mesh>
+              <cylinderGeometry args={[0.04, 0.05, 0.14, 8]} />
+              <meshStandardMaterial color="#f97316" roughness={0.5} />
+            </mesh>
+            <mesh position={[0, 0.1, 0]}>
+              <sphereGeometry args={[0.036, 8, 8]} />
+              <meshStandardMaterial color="#fef08a" roughness={0.4} />
+            </mesh>
+          </group>
+        ))}
+        <mesh position={[0.31, 0.08, 0]}>
+          <sphereGeometry args={[0.04, 8, 8]} />
+          <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1.6} />
+        </mesh>
+      </group>
+
       {/* Atmospheric Cloud Layers */}
       <group ref={cloudGroupRef}>
         {CLOUD_BANKS.map((bank, idx) => (
@@ -522,6 +622,7 @@ function HeroWorldScene({ viewMode, stormActive, pointerRef }) {
       {/* Subtle Signal Transmission Trails */}
       <Line points={linkCurve.points} color="#38bdf8" lineWidth={1.6} transparent opacity={0.42} />
       <Line points={valleyRelayCurve} color="#0ea5e9" lineWidth={1.2} transparent opacity={0.28} />
+      <Line points={citizenSosCurve} color="#f59e0b" lineWidth={1.4} transparent opacity={0.45} />
 
       {/* Travelling Encrypted Telemetry Capsule */}
       <mesh ref={packetRef}>

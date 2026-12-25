@@ -57,7 +57,7 @@ export default function LiveNetworkTopology({ stats = null, statsError = false }
         y: 205,
         metric: health ? `${health.awsMode || 'local-fallback'}` : 'Offline / Reachable on sync',
         detail: apiOnline
-          ? 'Express REST API & batch QR synchronization endpoint operational.'
+          ? 'Express REST API, Socket.IO real-time dispatch & batch D2D synchronization operational.'
           : 'Client operating locally; pending requests buffer inside IndexedDB until signal returns.',
         route: '/admin',
         cta: 'Open Command Center',
@@ -71,7 +71,7 @@ export default function LiveNetworkTopology({ stats = null, statsError = false }
         y: 120,
         metric: stats ? `${stats.totalRequests ?? 0} total requests` : 'Awaiting connection',
         detail: stats
-          ? `${stats.completedRequests ?? 0} completed • ${stats.offlineSyncedRequests ?? 0} offline QR synchronized.`
+          ? `${stats.completedRequests ?? 0} completed • ${stats.offlineSyncedRequests ?? 0} offline D2D synchronized.`
           : 'Live database metrics populate automatically once online.',
         route: '/citizen/requests',
         cta: 'Inspect Live Requests',
@@ -91,14 +91,14 @@ export default function LiveNetworkTopology({ stats = null, statsError = false }
         cta: 'Volunteer Console',
       },
       {
-        id: 'qr-edge',
+        id: 'd2d-edge',
         kind: 'Edge Protocol',
-        label: 'Offline QR Mesh Gate',
+        label: 'D2D & Shelter Gateway',
         status: 'online',
         x: 235,
         y: 295,
-        metric: 'SHA-256 v2 Checksum Ready',
-        detail: 'Zero-network physical peer relay bridge runs locally in browser IndexedDB.',
+        metric: 'SHA-256 v2 Store & Forward',
+        detail: 'Zero-network IndexedDB, BroadcastChannel, Web BLE GATT & Shelter Gateway relay.',
         route: '/citizen/relay-network',
         cta: 'Open Relay Network',
       },

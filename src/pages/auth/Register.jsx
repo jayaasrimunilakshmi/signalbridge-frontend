@@ -10,7 +10,10 @@ import { useLanguage } from '../../contexts/LanguageContext';
 export default function Register() {
   const { t, language } = useLanguage();
   const [searchParams] = useSearchParams();
-  const initialRole = searchParams.get('role') === 'volunteer' ? 'volunteer' : 'citizen';
+  const roleParam = searchParams.get('role');
+  const initialRole = ['citizen', 'volunteer', 'police', 'ambulance', 'rescue'].includes(roleParam)
+    ? roleParam
+    : 'citizen';
 
   const [serverError, setServerError] = useState('');
   const [successData, setSuccessData] = useState(null);
@@ -28,15 +31,29 @@ export default function Register() {
       acceptedTerms: false,
       phone: '',
       serviceArea: '',
+      department: '',
+      badgeReference: '',
+      certificationsText: '',
     },
   });
 
   const selectedRole = watch('role');
+  const isResponderRole = ['volunteer', 'police', 'ambulance', 'rescue'].includes(selectedRole);
 
   const onSubmit = async (values) => {
     setServerError('');
     try {
-      const res = await authService.register(values);
+      const trainingCertifications = (values.certificationsText || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const payload = {
+        ...values,
+        trainingCertifications,
+        volunteerSkills: selectedRole === 'volunteer' ? trainingCertifications : [],
+      };
+      delete payload.certificationsText;
+      const res = await authService.register(payload);
       setSuccessData(res?.data || {});
     } catch (err) {
       setServerError(err?.response?.data?.message || t('errors.generic'));
@@ -90,7 +107,7 @@ export default function Register() {
         </div>
         <h1 className="mt-2 text-2xl font-extrabold text-sb-navy">{t('auth.registerTitle')}</h1>
         <p className="mt-1 text-sm text-sb-muted">
-          Register as a Citizen or Volunteer. Administrator accounts cannot be self-registered.
+          Register as a Citizen, Community Volunteer, Police Unit, Ambulance/EMS, or Disaster Rescue Team. Official responder accounts require Coordinator verification before operational dispatch.
         </p>
 
         {serverError && (
@@ -102,10 +119,13 @@ export default function Register() {
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
           <div>
             <label className="block text-sm font-semibold text-sb-text">{t('auth.role')}</label>
-            <div className="mt-1.5 grid grid-cols-2 gap-3">
+            <div className="mt-1.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {[
                 { value: 'citizen', label: t('auth.citizen') },
                 { value: 'volunteer', label: t('auth.volunteer') },
+                { value: 'police', label: t('auth.police') },
+                { value: 'ambulance', label: t('auth.ambulance') },
+                { value: 'rescue', label: t('auth.rescue') },
               ].map((opt) => (
                 <label
                   key={opt.value}
@@ -169,15 +189,50 @@ export default function Register() {
             </div>
           </div>
 
-          {selectedRole === 'volunteer' && (
-            <div>
-              <label className="block text-sm font-semibold text-sb-text">{t('auth.serviceArea')}</label>
-              <input
-                type="text"
-                {...register('serviceArea')}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sb-blue focus:outline-none"
-                placeholder="e.g., South Chennai / Velachery / Tambaram"
-              />
+          {isResponderRole && (
+            <div className="space-y-3 rounded-xl border border-blue-200/80 bg-blue-50/40 p-4">
+              <div>
+                <label className="block text-sm font-semibold text-sb-text">{t('auth.serviceArea')}</label>
+                <input
+                  type="text"
+                  {...register('serviceArea')}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-sb-blue focus:outline-none"
+                  placeholder="e.g., South Chennai / Velachery / Tambaram"
+                />
+              </div>
+
+              {selectedRole !== 'volunteer' && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-sm font-semibold text-sb-text">{t('auth.department')}</label>
+                    <input
+                      type="text"
+                      {...register('department')}
+                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-sb-blue focus:outline-none"
+                      placeholder="Station / Hospital / Disaster Unit"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-sb-text">{t('auth.badgeReference')}</label>
+                    <input
+                      type="text"
+                      {...register('badgeReference')}
+                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-sb-blue focus:outline-none"
+                      placeholder="Registry / Duty ID"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-sm font-semibold text-sb-text">{t('auth.certifications')}</label>
+                <input
+                  type="text"
+                  {...register('certificationsText')}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-sb-blue focus:outline-none"
+                  placeholder="e.g., first-aid, swift-water-rescue, emt, medical"
+                />
+              </div>
             </div>
           )}
 

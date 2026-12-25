@@ -4,7 +4,7 @@ import { Line } from '@react-three/drei';
 import { useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import * as THREE from 'three';
-import { ArrowRight, CloudUpload, Cpu, QrCode, Smartphone } from 'lucide-react';
+import { ArrowRight, CloudUpload, Cpu, Radio, Smartphone } from 'lucide-react';
 
 const WORKFLOW_STEPS = [
   {
@@ -21,13 +21,13 @@ const WORKFLOW_STEPS = [
   {
     id: 1,
     code: '02',
-    title: 'Checksummed Peer QR Relay',
-    subtitle: 'Line-of-Sight Multi-Hop Transfer',
+    title: 'Store-and-Forward D2D Relay',
+    subtitle: 'BLE GATT, Local Mesh & Shelter Gateways',
     description:
-      'Each request encodes a SHA-256 verified v2 QR packet without PII so field volunteers and travelers can hop signals out of dead zones.',
-    icon: QrCode,
-    to: '/citizen/qr-scan',
-    cta: 'Open QR Scanner',
+      'Each request encodes a SHA-256 verified v2 packet with 48h expiry and zero PII so nearby phones, shelters, and native Android carriers relay signals out of dead zones.',
+    icon: Radio,
+    to: '/citizen/relay-network',
+    cta: 'Open D2D Relay Hub',
   },
   {
     id: 2,

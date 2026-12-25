@@ -23,8 +23,8 @@ export function OfflineBanner({ className = '' }) {
           <div className="flex items-center gap-2 font-semibold">
             <WifiOff className="h-4 w-4 shrink-0 text-sb-amber" />
             <span>
-              Offline Mode Active — New SOS requests save locally in IndexedDB and can be relayed via QR code.
-              {pendingCount > 0 ? ` (${pendingCount} queued)` : ''}
+              Offline Mode Active — New SOS requests save locally in IndexedDB and stay ready for store-and-forward D2D relay or auto-sync when connectivity returns.
+              {pendingCount > 0 ? ` (${pendingCount} saved locally)` : ''}
             </span>
           </div>
           <div className="flex items-center gap-2">

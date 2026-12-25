@@ -1,30 +1,37 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertTriangle,
+  Bell,
   BellRing,
   CheckCircle2,
   ClipboardList,
   GitBranch,
+  Mic,
   Package,
   PlusCircle,
-  QrCode,
+  Radio,
   RefreshCw,
-  ScanLine,
+  ShieldAlert,
   WifiOff,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useNetwork } from '../../contexts/NetworkContext';
+import { useSocket } from '../../contexts/SocketContext';
 import { citizenService } from '../../services/citizenService';
 import { getRelayOverview } from '../../offline/requestQueue';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { KpiCard } from '../../components/common/DashboardPrimitives';
 import { useToast } from '../../contexts/ToastContext';
+import floodCycloneImg from '../../assets/images/photos/flood-cyclone-aerial.webp';
 
 export default function CitizenDashboard() {
   const { user } = useAuth();
   const { t } = useLanguage();
   const { isOnline, pendingCount, syncing, lastSyncSummary, triggerSync } = useNetwork();
+  const { notifications, unreadCount, browserPerm, acknowledgeNotification, enableBrowserNotifications } =
+    useSocket();
   const toast = useToast();
 
   const [summary, setSummary] = useState(null);
@@ -93,10 +100,10 @@ export default function CitizenDashboard() {
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Link
             to="/citizen/create"
-            className="flex items-center gap-3 rounded-xl bg-sb-blue p-4 font-bold text-white transition hover:bg-blue-500"
+            className="flex items-center gap-3 rounded-xl bg-sb-red p-4 font-bold text-white shadow-sm transition hover:bg-rose-600"
           >
             <PlusCircle className="h-6 w-6 shrink-0" />
-            <span className="text-sm">{t('citizen.createRequest')}</span>
+            <span className="text-sm">{t('citizen.createRequest')} (SOS)</span>
           </Link>
           <Link
             to="/citizen/offline"
@@ -108,19 +115,53 @@ export default function CitizenDashboard() {
             </span>
           </Link>
           <Link
-            to="/citizen/qr-generate"
+            to="/citizen/relay-network"
             className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 p-4 font-bold text-white transition hover:bg-white/20"
           >
-            <QrCode className="h-6 w-6 shrink-0 text-sb-sky" />
-            <span className="text-sm">{t('citizen.qrGenerator')}</span>
+            <Radio className="h-6 w-6 shrink-0 text-sb-sky" />
+            <span className="text-sm">{t('citizen.relayHub')}</span>
           </Link>
           <Link
-            to="/citizen/qr-scan"
+            to="/citizen/voice-assistant"
             className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 p-4 font-bold text-white transition hover:bg-white/20"
           >
-            <ScanLine className="h-6 w-6 shrink-0 text-sb-success" />
-            <span className="text-sm">{t('citizen.qrScanner')}</span>
+            <Mic className="h-6 w-6 shrink-0 text-sb-success" />
+            <span className="text-sm">Voice SOS (EN / தமிழ்)</span>
           </Link>
+        </div>
+      </div>
+
+      {/* Emergency Safety Instructions & Official Helpline Guidance */}
+      <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-card md:grid-cols-12 md:items-center">
+        <div className="md:col-span-4 overflow-hidden rounded-xl border border-slate-200">
+          <img
+            src={floodCycloneImg}
+            alt="Aerial view of coastal flooding during Cyclone Nilam showing residential access zones"
+            loading="lazy"
+            decoding="async"
+            className="aspect-[16/9] w-full object-cover"
+          />
+        </div>
+        <div className="md:col-span-8 space-y-2 text-xs text-sb-muted">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-extrabold uppercase tracking-wider text-sb-navy">
+              <ShieldAlert className="h-4 w-4 text-sb-red" /> Citizen Emergency Safety Protocol
+            </span>
+            {browserPerm !== 'granted' && (
+              <button
+                type="button"
+                onClick={enableBrowserNotifications}
+                className="inline-flex items-center gap-1 rounded-lg bg-sb-navy px-2.5 py-1 text-[11px] font-bold text-white hover:bg-sb-midnight"
+              >
+                <Bell className="h-3 w-3" /> Enable Responder Update Alerts
+              </button>
+            )}
+          </div>
+          <p className="text-sb-text leading-relaxed">
+            Move to higher ground, shut off main electrical breakers if water enters indoors, and
+            submit ONE clear request with landmarks. For immediate life-threatening emergencies, dial{' '}
+            <strong>112 / 108 / 100</strong> whenever phone service is available.
+          </p>
         </div>
       </div>
 
@@ -138,7 +179,7 @@ export default function CitizenDashboard() {
         <KpiCard label="Offline Saved Requests" value={offlineSavedCount} loading={false} accentClass="text-sb-blue" />
       </div>
 
-      {/* Offline Synchronization & QR Relay Status */}
+      {/* Offline Synchronization & D2D Relay Status */}
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
           <div className="flex items-center justify-between">
@@ -156,7 +197,7 @@ export default function CitizenDashboard() {
           <p className="mt-2 text-xs text-sb-muted">
             {isOnline
               ? 'Device is online. Offline items synchronize automatically or via manual trigger.'
-              : 'Device is offline. Requests saved locally in IndexedDB can be transferred via QR.'}
+              : 'Device is offline. Requests saved locally in IndexedDB stay ready for Web Bluetooth, BroadcastChannel peers, or Shelter Gateways.'}
           </p>
           {lastSyncSummary && (
             <p className="mt-2 flex items-center gap-1.5 text-xs text-sb-success font-medium">
@@ -185,7 +226,7 @@ export default function CitizenDashboard() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-bold text-sb-navy">
-              <GitBranch className="h-4 w-4 text-sb-amber" /> QR Relay Status
+              <GitBranch className="h-4 w-4 text-sb-amber" /> Device Relay &amp; Acknowledgements ({unreadCount} new)
             </h2>
             <code className="rounded bg-slate-100 px-2 py-0.5 text-xs font-mono text-sb-navy">
               {relayInfo?.deviceAlias || 'SB-LOCAL'}
@@ -196,26 +237,41 @@ export default function CitizenDashboard() {
               <p className="text-lg font-extrabold text-sb-navy">
                 {relayInfo?.stats?.locallyCreated ?? 0}
               </p>
-              <p className="text-sb-muted">Created</p>
+              <p className="text-sb-muted">Saved Locally</p>
             </div>
             <div className="rounded-xl bg-sb-bg p-2.5">
               <p className="text-lg font-extrabold text-sb-blue">
                 {relayInfo?.stats?.relayed ?? 0}
               </p>
-              <p className="text-sb-muted">QR Relayed</p>
+              <p className="text-sb-muted">D2D Relayed</p>
             </div>
             <div className="rounded-xl bg-sb-bg p-2.5">
               <p className="text-lg font-extrabold text-sb-success">
                 {relayInfo?.stats?.synced ?? 0}
               </p>
-              <p className="text-sb-muted">Synced</p>
+              <p className="text-sb-muted">Cloud Synced</p>
             </div>
           </div>
+          {notifications[0] && !notifications[0].acknowledgedAt && (
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs">
+              <span className="font-semibold text-sb-navy truncate">
+                <AlertTriangle className="mr-1 inline h-3.5 w-3.5 text-sb-blue" />
+                {notifications[0].title}
+              </span>
+              <button
+                type="button"
+                onClick={() => acknowledgeNotification(notifications[0].notificationId)}
+                className="shrink-0 rounded-lg bg-sb-navy px-2.5 py-1 text-[11px] font-bold text-white"
+              >
+                Mark Seen
+              </button>
+            </div>
+          )}
           <Link
             to="/citizen/relay-network"
             className="mt-3 inline-block text-xs font-bold text-sb-blue hover:underline"
           >
-            Inspect Multi-Hop Relay History →
+            Inspect D2D Relay &amp; Shelter Gateway History →
           </Link>
         </div>
       </div>

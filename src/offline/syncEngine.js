@@ -1,14 +1,25 @@
 import api from '../services/api';
 import { getOfflineDb } from './database';
 import { getDeviceRelayAlias } from './deviceIdentity';
-import { computeQrChecksum } from './qrService';
+import { computeRelayChecksum } from './relayProtocol';
 
 export async function syncPendingOfflineRequests() {
   const db = await getOfflineDb();
   const all = await db.getAll('requests');
-  const candidates = all.filter(
-    (item) => item.syncStatus === 'pending_sync' || item.syncStatus === 'sync_failed'
-  );
+  const nowMs = Date.now();
+
+  const candidates = [];
+  for (const item of all) {
+    if (item.syncStatus !== 'pending_sync' && item.syncStatus !== 'sync_failed') continue;
+    if (item.expiresAt && new Date(item.expiresAt).getTime() < nowMs) {
+      item.syncStatus = 'sync_failed';
+      item.syncError = 'Expired past 48-hour offline retention policy.';
+      item.updatedAt = new Date().toISOString();
+      await db.put('requests', item);
+      continue;
+    }
+    candidates.push(item);
+  }
 
   if (candidates.length === 0) {
     return {
@@ -25,29 +36,32 @@ export async function syncPendingOfflineRequests() {
       typeof item.coordinates.lat === 'number' &&
       typeof item.coordinates.lng === 'number';
     const hops = Array.isArray(item.hops) ? item.hops : [];
-    const version = item.qrPayloadVersion || (hops.length > 0 ? 2 : 1);
     const checksum =
       item.checksum ||
-      computeQrChecksum({
-        v: version,
-        id: item.requestId,
-        cat: item.category,
-        loc: item.approximateLocation,
-        ts: item.offlineCreatedAt,
+      computeRelayChecksum({
+        v: 2,
+        incidentId: item.requestId,
+        category: item.category,
+        approximateLocation: item.approximateLocation,
+        timestamp: item.offlineCreatedAt,
         hops,
       });
 
     return {
       requestId: item.requestId,
+      citizenIdentifier: item.citizenIdentifier || '',
       category: item.category,
       description: item.description,
       approximateLocation: item.approximateLocation,
       ...(hasValidCoords
         ? { coordinates: { lat: item.coordinates.lat, lng: item.coordinates.lng } }
         : {}),
+      priority: item.priority || 'medium',
       offlineCreatedAt: item.offlineCreatedAt,
-      qrPayloadVersion: version,
+      ...(item.expiresAt ? { expiresAt: item.expiresAt } : {}),
+      payloadVersion: 2,
       source: item.source || 'local_offline',
+      channel: item.channel || 'local_offline',
       hops,
       checksum,
     };
@@ -62,13 +76,19 @@ export async function syncPendingOfflineRequests() {
 
     if (res.status === 'synced' || res.status === 'duplicate') {
       existing.syncStatus = 'synced';
+      existing.deliveryState =
+        res.deliveryState === 'RECEIVED_BY_RESPONDER'
+          ? 'RECEIVED_BY_RESPONDER'
+          : 'SYNCED_TO_SERVER';
       existing.serverStatus = res.serverStatus || 'pending';
+      existing.incidentState = res.incidentState || 'PENDING';
       existing.syncedAt = res.syncedAt || new Date().toISOString();
       existing.syncError = null;
       await db.add('relayLogs', {
         requestId: res.requestId,
         event: res.status === 'duplicate' ? 'CLOUD_DEDUPLICATED' : 'CLOUD_SYNCED',
         deviceAlias,
+        channel: 'internet',
         hopCount: existing.hopCount || 0,
         timestamp: existing.syncedAt,
       });

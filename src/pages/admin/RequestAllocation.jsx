@@ -9,6 +9,7 @@ export default function RequestAllocation() {
   const [volunteers, setVolunteers] = useState([]);
   const [assignments, setAssignments] = useState([]);
   const [selectedVol, setSelectedVol] = useState({});
+  const [assignmentTypeMap, setAssignmentTypeMap] = useState({});
   const [notes, setNotes] = useState({});
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -20,7 +21,7 @@ export default function RequestAllocation() {
       syncService.listAssignments(),
     ]);
     const assignable = (reqData?.items || []).filter((r) =>
-      ['pending', 'verified'].includes(r.status)
+      ['pending', 'verified', 'assigned'].includes(r.status)
     );
     setRequests(assignable);
     setVolunteers(volData?.items || []);
@@ -35,29 +36,31 @@ export default function RequestAllocation() {
     setError('');
     setMessage('');
     const volunteerId = selectedVol[requestId] || volunteers[0]?.id;
+    const assignmentType = assignmentTypeMap[requestId] || 'primary';
     if (!volunteerId) {
-      setError('No verified volunteer selected.');
+      setError('No verified responder selected.');
       return;
     }
     try {
       await syncService.createAssignment({
         requestId,
         volunteerId,
+        assignmentType,
         notes: notes[requestId] || '',
       });
-      setMessage(`Assigned request ${requestId.slice(0, 8)}... successfully.`);
+      setMessage(`Assigned ${assignmentType} responder to request ${requestId.slice(0, 8)}... successfully.`);
       load();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to assign request.');
+      setError(err?.response?.data?.message || 'Unable to assign responder.');
     }
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-sb-navy">Request Allocation</h1>
+        <h1 className="text-2xl font-extrabold text-sb-navy">Multi-Responder Request Allocation</h1>
         <p className="text-sm text-sb-muted">
-          Dispatch verified requests to coordinator-approved volunteers.
+          Dispatch primary or backup responders across verified Volunteer, Police, Ambulance, and Rescue teams.
         </p>
       </div>
 
@@ -104,14 +107,24 @@ export default function RequestAllocation() {
                   className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
                 >
                   {volunteers.length === 0 ? (
-                    <option value="">No verified volunteers available</option>
+                    <option value="">No verified responders available</option>
                   ) : (
                     volunteers.map((v) => (
                       <option key={v.id} value={v.id}>
-                        {v.name} ({v.volunteerAvailability} — {v.serviceArea || 'General'})
+                        [{String(v.role || 'volunteer').toUpperCase()}] {v.name} ({v.volunteerAvailability} — {v.serviceArea || 'General'})
                       </option>
                     ))
                   )}
+                </select>
+                <select
+                  value={assignmentTypeMap[req.requestId] || 'primary'}
+                  onChange={(e) =>
+                    setAssignmentTypeMap({ ...assignmentTypeMap, [req.requestId]: e.target.value })
+                  }
+                  className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
+                >
+                  <option value="primary">Primary Unit</option>
+                  <option value="backup">Backup Unit</option>
                 </select>
                 <input
                   type="text"
@@ -126,7 +139,7 @@ export default function RequestAllocation() {
                   onClick={() => handleAssign(req.requestId)}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-sb-blue px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
                 >
-                  <UserCheck className="h-3.5 w-3.5" /> Assign Volunteer
+                  <UserCheck className="h-3.5 w-3.5" /> Assign Responder
                 </button>
               </div>
             </div>

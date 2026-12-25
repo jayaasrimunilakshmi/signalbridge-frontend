@@ -8,6 +8,7 @@ export default function SmartDispatch() {
   const toast = useToast();
   const [data, setData] = useState(null);
   const [notes, setNotes] = useState('');
+  const [assignmentType, setAssignmentType] = useState('primary');
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
 
@@ -39,7 +40,8 @@ export default function SmartDispatch() {
       await syncService.createAssignment({
         requestId: data.selectedRequest.requestId,
         volunteerId,
-        notes: notes.trim() || 'Dispatched via Smart Dispatch recommendation.',
+        assignmentType,
+        notes: notes.trim() || `Dispatched (${assignmentType}) via Multi-Responder Match Engine.`,
       });
       const okMsg = `Coordinator confirmed assignment of ${volunteerName} to request ${data.selectedRequest.requestId.slice(0, 8)}...`;
       setFeedback(okMsg);
@@ -125,23 +127,33 @@ export default function SmartDispatch() {
         {/* Recommended Volunteers */}
         <div className="lg:col-span-7 space-y-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-            <h2 className="text-base font-bold text-sb-navy">Recommended Volunteers</h2>
-            <div className="mt-3">
+            <h2 className="text-base font-bold text-sb-navy">
+              Recommended Verified Responders (Police, EMS, Rescue &amp; Volunteers)
+            </h2>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <select
+                value={assignmentType}
+                onChange={(e) => setAssignmentType(e.target.value)}
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-sb-navy"
+              >
+                <option value="primary">Primary Responder</option>
+                <option value="backup">Backup Responder</option>
+              </select>
               <input
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Optional dispatch instructions for the selected volunteer..."
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs"
+                placeholder="Optional dispatch instructions for the selected unit..."
+                className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-xs"
               />
             </div>
 
             <div className="mt-4 space-y-3">
               {!data?.selectedRequest ? (
-                <p className="text-sm text-sb-muted">Select an open request to view volunteer rankings.</p>
+                <p className="text-sm text-sb-muted">Select an open request to view responder rankings.</p>
               ) : !data?.recommendations?.length ? (
                 <p className="text-sm text-amber-800">
-                  No coordinator-verified volunteers available yet. Verify volunteers in Volunteer Management.
+                  No coordinator-verified eligible responders available yet. Verify responders in Responder Management.
                 </p>
               ) : (
                 data.recommendations.map((vol) => (
@@ -152,6 +164,9 @@ export default function SmartDispatch() {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-bold text-sb-navy">{vol.name}</span>
+                        <span className="rounded bg-sb-navy px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                          {vol.role || 'volunteer'}
+                        </span>
                         <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-sb-blue">
                           Match Score: {vol.score}
                         </span>
@@ -159,6 +174,8 @@ export default function SmartDispatch() {
                       </div>
                       <p className="mt-1 text-xs text-sb-muted">
                         Area: {vol.serviceArea} • Active Tasks: {vol.activeWorkload}
+                        {vol.trainingCertifications?.length > 0 &&
+                          ` • Certs: ${vol.trainingCertifications.join(', ')}`}
                       </p>
                       <p className="mt-1 text-[11px] text-sb-muted">{vol.reasons.join(' • ')}</p>
                     </div>
@@ -168,7 +185,7 @@ export default function SmartDispatch() {
                       onClick={() => handleConfirmDispatch(vol.volunteerId, vol.name)}
                       className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-sb-success px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
                     >
-                      <ShieldCheck className="h-4 w-4" /> Confirm Dispatch
+                      <ShieldCheck className="h-4 w-4" /> Dispatch {assignmentType === 'backup' ? 'Backup' : 'Primary'}
                     </button>
                   </div>
                 ))

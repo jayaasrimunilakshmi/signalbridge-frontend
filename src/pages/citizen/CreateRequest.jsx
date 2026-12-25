@@ -8,8 +8,10 @@ import {
   Droplets,
   HeartPulse,
   Home,
+  LifeBuoy,
   Paperclip,
   Send,
+  Shield,
   Utensils,
   WifiOff,
   HelpCircle,
@@ -20,14 +22,16 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { useNetwork } from '../../contexts/NetworkContext';
 import { requestService } from '../../services/requestService';
 import { saveOfflineRequest } from '../../offline/requestQueue';
-import { QRGeneratorPanel } from '../../components/qr/QRGeneratorPanel';
+import { DeviceRelayPanel } from '../../components/relay/DeviceRelayPanel';
 import { useToast } from '../../contexts/ToastContext';
 
 const CATEGORIES = [
-  { id: 'food', icon: Utensils },
-  { id: 'water', icon: Droplets },
-  { id: 'shelter', icon: Home },
+  { id: 'rescue', icon: LifeBuoy },
   { id: 'medical', icon: HeartPulse },
+  { id: 'police', icon: Shield },
+  { id: 'water', icon: Droplets },
+  { id: 'food', icon: Utensils },
+  { id: 'shelter', icon: Home },
   { id: 'other', icon: HelpCircle },
 ];
 
@@ -148,7 +152,7 @@ export default function CreateRequest() {
     await refreshPendingCount();
     setCreatedRecord(offlineRecord);
     setModeUsed('offline');
-    toast.success('Emergency request saved offline in IndexedDB with QR code.');
+    toast.success('Emergency request saved locally in IndexedDB (D2D relay ready).');
   };
 
   const onSubmitOnline = async (values) => {
@@ -211,8 +215,8 @@ export default function CreateRequest() {
               </p>
               {modeUsed === 'offline' && (
                 <p className="mt-1 text-xs text-emerald-800">
-                  Show the QR code below to a nearby responder/device with connectivity, or keep it
-                  queued until your own device reconnects.
+                  Saved safely in IndexedDB. Use the Device Relay controls below to forward over
+                  Web Bluetooth, local browser peers, or a Shelter Gateway until internet returns.
                 </p>
               )}
               {attachmentWarning && (
@@ -252,7 +256,7 @@ export default function CreateRequest() {
           </div>
         </div>
 
-        <QRGeneratorPanel request={createdRecord} />
+        <DeviceRelayPanel request={createdRecord} />
       </div>
     );
   }
@@ -270,10 +274,10 @@ export default function CreateRequest() {
             }`}
           >
             {!isOnline
-              ? 'Offline Mode — Saves to IndexedDB + QR'
+              ? 'Offline Mode — Saves Locally + D2D Relay'
               : !user
-              ? 'Guest Offline Mode — Saves to IndexedDB + QR'
-              : 'Online Mode Ready'}
+              ? 'Guest Offline Mode — Saves Locally + D2D Relay'
+              : 'Online Multi-Responder Dispatch Ready'}
           </span>
         </div>
 

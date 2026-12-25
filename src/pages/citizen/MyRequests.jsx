@@ -15,6 +15,7 @@ export default function MyRequests() {
   const [statusFilter, setStatusFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null);
+  const [cancelTargetId, setCancelTargetId] = useState('');
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
@@ -36,15 +37,18 @@ export default function MyRequests() {
     load();
   }, [load]);
 
-  const handleCancel = async (requestId) => {
+  const confirmCancel = async () => {
+    if (!cancelTargetId) return;
     try {
-      await requestService.cancel(requestId);
+      await requestService.cancel(cancelTargetId);
       toast.info('Emergency request cancelled.');
+      setCancelTargetId('');
       load();
     } catch (err) {
       const msg = err?.response?.data?.message || 'Unable to cancel request.';
       setError(msg);
       toast.error(msg);
+      setCancelTargetId('');
     }
   };
 
@@ -70,7 +74,9 @@ export default function MyRequests() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-sb-navy">{t('citizen.myRequests')}</h1>
-          <p className="text-sm text-sb-muted">Track status, edit pending details, or view QR codes.</p>
+          <p className="text-sm text-sb-muted">
+            Track real-time multi-responder delivery, edit pending details, or view relay history.
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <select
@@ -172,8 +178,16 @@ export default function MyRequests() {
                       {t(`categories.${req.category}`)}
                     </span>
                     <StatusBadge value={req.status} />
+                    {req.incidentState && (
+                      <StatusBadge value={req.incidentState} namespace="incidentStates" />
+                    )}
                     <StatusBadge value={req.verifiedUrgency || 'unreviewed'} namespace="urgency" />
-                    {req.offlineOrigin && <StatusBadge value={req.syncStatus} />}
+                    {req.offlineOrigin && (
+                      <StatusBadge
+                        value={req.deliveryState || 'SYNCED_TO_SERVER'}
+                        namespace="deliveryStates"
+                      />
+                    )}
                   </div>
                   <span className="text-xs text-sb-muted font-mono">
                     {req.requestId.slice(0, 8)}... • {new Date(req.createdAt).toLocaleString()}
@@ -190,7 +204,7 @@ export default function MyRequests() {
                     to={`/citizen/requests/${req.requestId}`}
                     className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-sb-navy hover:bg-slate-200"
                   >
-                    Details & QR
+                    Live Tracking &amp; Relay Status
                   </Link>
                   {canModify && (
                     <button
@@ -204,16 +218,52 @@ export default function MyRequests() {
                   {canCancel && (
                     <button
                       type="button"
-                      onClick={() => handleCancel(req.requestId)}
+                      onClick={() => setCancelTargetId(req.requestId)}
                       className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
                     >
-                      <XCircle className="h-3.5 w-3.5" /> Cancel
+                      <XCircle className="h-3.5 w-3.5" /> Cancel SOS
                     </button>
                   )}
                 </div>
               </div>
             );
           })}
+        </div>
+      )}
+
+      {cancelTargetId && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cancel-sos-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-sb-obsidian/60 p-4 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-glass">
+            <h2 id="cancel-sos-title" className="text-lg font-extrabold text-sb-navy">
+              Confirm SOS Cancellation
+            </h2>
+            <p className="mt-2 text-sm text-sb-muted">
+              Only cancel request <code className="font-mono font-bold">{cancelTargetId.slice(0, 8)}...</code>{' '}
+              if you are now safe or duplicate assistance is no longer required. Responders will be
+              notified immediately.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setCancelTargetId('')}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-sb-navy hover:bg-slate-50"
+              >
+                Keep Request Active
+              </button>
+              <button
+                type="button"
+                onClick={confirmCancel}
+                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700"
+              >
+                Yes, Cancel SOS
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

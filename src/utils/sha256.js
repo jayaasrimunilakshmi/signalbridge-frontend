@@ -1,6 +1,6 @@
 /**
  * Lightweight pure-JS SHA-256 hex digest (works offline even on non-HTTPS LAN contexts
- * where crypto.subtle may be restricted). Used strictly for QR payload integrity checksums.
+ * where crypto.subtle may be restricted). Used strictly for device-to-device relay envelope integrity.
  */
 export function sha256Hex(message) {
   const bytes = new TextEncoder().encode(String(message));

@@ -129,7 +129,7 @@ export function RequestMap({ requests = [] }) {
               <StatusBadge value={selected.verifiedUrgency || 'unreviewed'} namespace="urgency" />
               {selected.offlineOrigin && (
                 <span className="inline-flex items-center gap-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] text-amber-300">
-                  <WifiOff className="h-3 w-3" /> QR/Offline
+                  <WifiOff className="h-3 w-3" /> D2D/Offline
                 </span>
               )}
             </div>

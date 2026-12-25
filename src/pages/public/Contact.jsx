@@ -1,5 +1,5 @@
 import React from 'react';
-import { HelpCircle, PhoneCall, QrCode, ShieldAlert, WifiOff } from 'lucide-react';
+import { HelpCircle, PhoneCall, Radio, ShieldAlert, WifiOff } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function Contact() {
@@ -34,23 +34,23 @@ export default function Contact() {
             <h2 className="text-lg font-bold">Using Offline Request Mode</h2>
           </div>
           <ol className="mt-4 list-decimal space-y-2.5 pl-5 text-sm text-sb-muted">
-            <li>Install SignalBridge to your home screen when online (browser "Add to Home Screen").</li>
+            <li>Install SignalBridge to your home screen when online (browser &ldquo;Add to Home Screen&rdquo;).</li>
             <li>If your network drops, open <strong>Offline Queue</strong> or <strong>Create Emergency Request</strong>.</li>
-            <li>Submit the form—it automatically saves into local IndexedDB storage.</li>
-            <li>Tap <strong>Generate QR</strong> to display your compact request code.</li>
+            <li>Submit the form—it automatically saves into durable local IndexedDB storage with 48h TTL.</li>
+            <li>Your honest delivery status displays <strong>Saved Locally</strong> / <strong>Waiting for Connection</strong> until a real peer or server acknowledges receipt.</li>
           </ol>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
           <div className="flex items-center gap-2 text-sb-navy">
-            <QrCode className="h-5 w-5 text-sb-blue" />
-            <h2 className="text-lg font-bold">Relaying & Syncing QR Requests</h2>
+            <Radio className="h-5 w-5 text-sb-blue" />
+            <h2 className="text-lg font-bold">Device-to-Device Relay &amp; Shelter Gateways</h2>
           </div>
           <ol className="mt-4 list-decimal space-y-2.5 pl-5 text-sm text-sb-muted">
-            <li>Another device opens <strong>Scan QR</strong> (camera or QR image upload).</li>
-            <li>SignalBridge verifies the checksum and blocks duplicate imports automatically.</li>
-            <li>When the carrying device reaches mobile data or Wi-Fi and signs in, it syncs pending requests to the cloud.</li>
-            <li>Coordinators immediately see the request in the command dashboard.</li>
+            <li>Open the <strong>Device Relay Hub</strong> to relay packets over <strong>Web Bluetooth GATT</strong> (supported Chromium browsers), local browser peer windows, or a local <strong>Shelter Gateway URL</strong>.</li>
+            <li>For persistent background BLE &amp; Wi-Fi Direct multi-hop relays, install the companion Android Kotlin client.</li>
+            <li>As soon as any carrier regains internet, idempotent synchronization uploads queued requests once without duplicates.</li>
+            <li>Relevant verified Police, Ambulance, Rescue, and Volunteer teams are notified automatically with live ACK &amp; escalation tracking.</li>
           </ol>
         </div>
       </div>

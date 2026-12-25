@@ -10,6 +10,7 @@ const TAMIL_AND_ENGLISH_RULES = {
     'fever',
     'ambulance',
     'pregnant',
+    'unconscious',
     'மருத்துவம்',
     'மருந்து',
     'மருத்துவர்',
@@ -17,6 +18,39 @@ const TAMIL_AND_ENGLISH_RULES = {
     'காய்ச்சல்',
     'மருத்துவமனை',
     'ஆம்புலன்ஸ்',
+    'மயக்கம்',
+    'இரத்தம்',
+  ],
+  rescue: [
+    'rescue',
+    'flood',
+    'flooded',
+    'trapped',
+    'drowning',
+    'boat',
+    'evacuate',
+    'roof',
+    'collapse',
+    'வெள்ளம்',
+    'சிக்கி',
+    'படகு',
+    'மீட்பு',
+    'வெளியேற்ற',
+  ],
+  police: [
+    'police',
+    'assault',
+    'accident',
+    'traffic',
+    'missing',
+    'hazard',
+    'electrocution',
+    'theft',
+    'காவல்',
+    'காவல்துறை',
+    'விபத்து',
+    'காணவில்லை',
+    'பாதுகாப்பு',
   ],
   water: [
     'water',
@@ -44,17 +78,13 @@ const TAMIL_AND_ENGLISH_RULES = {
   ],
   shelter: [
     'shelter',
-    'flooded',
-    'trapped',
-    'roof',
-    'evacuate',
     'tent',
     'blanket',
+    'camp',
     'தங்குமிடம்',
-    'வெள்ளம்',
     'வீடு',
     'கூரை',
-    'பாதுகாப்பு',
+    'முகாம்',
   ],
 };
 
@@ -76,7 +106,6 @@ export function extractStructuredVoiceRequest(transcript, fallbackLocation = '')
     }
   }
 
-  // Extract location hint after "at ", "near ", "in ", or Tamil "அருகில்"
   let detectedLocation = fallbackLocation;
   const engLocMatch = clean.match(/\b(?:at|near|in|from)\s+([a-zA-Z0-9\s,.-]{3,60})$/i);
   if (engLocMatch && engLocMatch[1]) {

@@ -11,11 +11,13 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { adminService } from '../../services/adminService';
+import { requestService } from '../../services/requestService';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { RequestMap } from '../../components/maps/RequestMap';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { KpiCard, CardListSkeleton } from '../../components/common/DashboardPrimitives';
 import { useToast } from '../../contexts/ToastContext';
+import controlRoomImg from '../../assets/images/photos/control-room-eoc.webp';
 
 export default function AdminDashboard() {
   const { t } = useLanguage();
@@ -40,6 +42,16 @@ export default function AdminDashboard() {
     }
   }, [toast]);
 
+  const handleEscalationSweep = async () => {
+    try {
+      const res = await requestService.runEscalationSweep();
+      toast.info(`Escalation sweep completed: ${res?.escalatedCount || 0} incident(s) escalated.`);
+      load();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Escalation sweep failed.');
+    }
+  };
+
   useEffect(() => {
     load();
   }, [load]);
@@ -55,23 +67,45 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sb-navy p-6 text-white shadow-card">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-sb-sky">
-            Admin / Coordinator Command Center
-          </span>
-          <h1 className="mt-1 text-2xl font-extrabold">{t('admin.dashboardTitle')}</h1>
-          <p className="mt-1 text-sm text-slate-300">
-            Real-time emergency operations, volunteer performance, AI advisories, and AWS sync telemetry.
-          </p>
+      <div className="overflow-hidden rounded-2xl bg-sb-navy p-6 text-white shadow-card">
+        <div className="grid items-center gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-8 space-y-2.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-sb-sky">
+              Admin / Coordinator Command Center
+            </span>
+            <h1 className="text-2xl font-extrabold">{t('admin.dashboardTitle')}</h1>
+            <p className="text-sm text-slate-300">
+              Real-time multi-responder dispatch (Police, EMS, Rescue &amp; Volunteers), automatic
+              escalation tracking, D2D relay telemetry, and AWS verification status.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => load(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/20"
+              >
+                <RefreshCw className="h-4 w-4" /> Refresh Metrics
+              </button>
+              <button
+                type="button"
+                onClick={handleEscalationSweep}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/20 px-3.5 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/30"
+              >
+                <ShieldAlert className="h-4 w-4" /> Run Escalation Sweep
+              </button>
+            </div>
+          </div>
+
+          <div className="lg:col-span-4 overflow-hidden rounded-xl border border-white/10">
+            <img
+              src={controlRoomImg}
+              alt="Emergency operations center communications workstations and hazard maps"
+              loading="lazy"
+              decoding="async"
+              className="aspect-[16/10] w-full object-cover"
+            />
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={() => load(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/20"
-        >
-          <RefreshCw className="h-4 w-4" /> Refresh Metrics
-        </button>
       </div>
 
       {error && (
@@ -96,7 +130,7 @@ export default function AdminDashboard() {
         <KpiCard label="Completed Ops" value={totals.completedRequests ?? 0} loading={loading} accentClass="text-sb-success" />
       </div>
 
-      {/* Emergency Activity Chart & QR Sync / AWS Monitoring */}
+      {/* Emergency Activity Chart & D2D Sync / AWS Monitoring */}
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
           <div className="flex items-center justify-between">
@@ -130,22 +164,28 @@ export default function AdminDashboard() {
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-bold text-sb-navy">
-                <WifiOff className="h-4 w-4 text-sb-amber" /> QR Synchronization Monitoring
+                <WifiOff className="h-4 w-4 text-sb-amber" /> D2D Relay &amp; Escalation Status
               </h2>
               <Link to="/admin/sync" className="text-xs font-semibold text-sb-blue hover:underline">
                 Monitor →
               </Link>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-3 text-center">
-              <div className="rounded-xl bg-sb-bg p-3">
-                <p className="text-xl font-extrabold text-sb-amber">{totals.offlineRequests ?? 0}</p>
-                <p className="text-[11px] text-sb-muted">Offline-Origin</p>
+            <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-xl bg-sb-bg p-2.5">
+                <p className="text-lg font-extrabold text-sb-amber">{totals.offlineRequests ?? 0}</p>
+                <p className="text-[11px] text-sb-muted">Offline Origin</p>
               </div>
-              <div className="rounded-xl bg-sb-bg p-3">
-                <p className="text-xl font-extrabold text-sb-success">
+              <div className="rounded-xl bg-sb-bg p-2.5">
+                <p className="text-lg font-extrabold text-sb-success">
                   {totals.offlineSyncedRequests ?? 0}
                 </p>
-                <p className="text-[11px] text-sb-muted">Cloud Synced</p>
+                <p className="text-[11px] text-sb-muted">Synced</p>
+              </div>
+              <div className="rounded-xl bg-rose-50 p-2.5">
+                <p className="text-lg font-extrabold text-sb-red">
+                  {totals.escalatedRequests ?? 0}
+                </p>
+                <p className="text-[11px] text-rose-900">Escalated</p>
               </div>
             </div>
           </div>

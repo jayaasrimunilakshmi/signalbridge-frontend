@@ -4,7 +4,7 @@ import { ArrowLeft, Download, MapPin } from 'lucide-react';
 import api from '../../services/api';
 import { requestService } from '../../services/requestService';
 import { StatusBadge } from '../../components/common/StatusBadge';
-import { QRGeneratorPanel } from '../../components/qr/QRGeneratorPanel';
+import { DeviceRelayPanel } from '../../components/relay/DeviceRelayPanel';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function RequestDetails() {
@@ -62,7 +62,13 @@ export default function RequestDetails() {
               {t(`categories.${reqDoc.category}`)}
             </span>
             <StatusBadge value={reqDoc.status} />
+            {reqDoc.incidentState && (
+              <StatusBadge value={reqDoc.incidentState} namespace="incidentStates" />
+            )}
             <StatusBadge value={reqDoc.verifiedUrgency || 'unreviewed'} namespace="urgency" />
+            {reqDoc.deliveryState && (
+              <StatusBadge value={reqDoc.deliveryState} namespace="deliveryStates" />
+            )}
           </div>
           <span className="font-mono text-xs text-sb-muted">{reqDoc.requestId}</span>
         </div>
@@ -97,9 +103,37 @@ export default function RequestDetails() {
             </div>
           </div>
         )}
+        {reqDoc.acknowledgementHistory?.length > 0 && (
+          <div className="mt-5 border-t border-slate-100 pt-4">
+            <h3 className="text-xs font-bold uppercase text-sb-muted">
+              Responder Acknowledgements &amp; Connectivity
+            </h3>
+            <div className="mt-2 space-y-2 text-xs">
+              {reqDoc.primaryResponderRole && (
+                <p className="font-semibold text-sb-navy">
+                  Primary Assigned Unit: <span className="uppercase">{reqDoc.primaryResponderRole}</span> •{' '}
+                  Connectivity: <StatusBadge value={reqDoc.responderConnectivityStatus || 'online'} />
+                </p>
+              )}
+              {reqDoc.acknowledgementHistory.map((ack, idx) => (
+                <div
+                  key={`${ack.responderId}-${idx}`}
+                  className="rounded-lg border border-slate-200 bg-slate-50 p-2.5"
+                >
+                  <span className="font-bold uppercase text-sb-navy">{ack.responderRole}</span>{' '}
+                  <span className="font-semibold text-sb-blue">({ack.action})</span> —{' '}
+                  <span>{ack.notes || 'Receipt recorded'}</span>{' '}
+                  <span className="text-sb-muted">
+                    • {new Date(ack.acknowledgedAt || Date.now()).toLocaleString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
-      <QRGeneratorPanel request={reqDoc} />
+      <DeviceRelayPanel request={reqDoc} />
     </div>
   );
 }

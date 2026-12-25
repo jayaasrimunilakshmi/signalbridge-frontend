@@ -25,6 +25,22 @@ export const requestService = {
     const { data } = await api.patch(`/requests/${requestId}/verify`, payload);
     return data.data.request;
   },
+  async acceptIncident(requestId, notes = '') {
+    const { data } = await api.post(`/requests/${requestId}/accept`, { notes });
+    return data.data;
+  },
+  async escalateIncident(requestId, payload = {}) {
+    const { data } = await api.post(`/requests/${requestId}/escalate`, payload);
+    return data.data;
+  },
+  async confirmResolved(requestId, notes = '') {
+    const { data } = await api.post(`/requests/${requestId}/confirm-resolved`, { notes });
+    return data.data.request;
+  },
+  async runEscalationSweep() {
+    const { data } = await api.post('/requests/escalation-sweep');
+    return data.data;
+  },
   async runAiAnalysis(payload) {
     const { data } = await api.post('/ai/analyze', payload);
     return data.data.analysis;

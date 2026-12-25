@@ -2,12 +2,13 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  Bluetooth,
   GitBranch,
   PlusCircle,
-  QrCode,
+  Radio,
   RefreshCw,
-  ScanLine,
   ShieldAlert,
+  Smartphone,
   Wifi,
   WifiOff,
 } from 'lucide-react';
@@ -15,12 +16,12 @@ import { getRelayOverview } from '../../offline/requestQueue';
 import { useNetwork } from '../../contexts/NetworkContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
-import { QRGeneratorPanel } from '../../components/qr/QRGeneratorPanel';
+import { DeviceRelayPanel } from '../../components/relay/DeviceRelayPanel';
 import { EmptyState } from '../../components/common/EmptyState';
 
 export default function RelayNetwork() {
   const { user } = useAuth();
-  const { isOnline, syncing, triggerSync, refreshPendingCount } = useNetwork();
+  const { isOnline, syncing, bleCapability, triggerSync, refreshPendingCount } = useNetwork();
   const [overview, setOverview] = useState(null);
   const [selectedRequest, setSelectedRequest] = useState(null);
 
@@ -54,9 +55,9 @@ export default function RelayNetwork() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-sky-500/20 px-3 py-1 text-xs font-bold text-sb-sky">
-              <GitBranch className="h-3.5 w-3.5" /> Multi-Hop Offline QR Relay Console
+              <GitBranch className="h-3.5 w-3.5" /> Store-and-Forward D2D & Gateway Relay Console
             </div>
-            <h1 className="mt-2 text-2xl font-extrabold">Offline Relay Network</h1>
+            <h1 className="mt-2 text-2xl font-extrabold">Offline D2D Relay Network</h1>
             <p className="mt-1 text-sm text-slate-300">
               Device Relay ID:{' '}
               <code className="rounded bg-white/10 px-2 py-0.5 font-mono text-sb-sky">
@@ -64,7 +65,7 @@ export default function RelayNetwork() {
               </code>{' '}
               • Connection:{' '}
               <span className={isOnline ? 'text-emerald-300 font-bold' : 'text-amber-300 font-bold'}>
-                {isOnline ? 'Online (Cloud Sync Ready)' : 'Offline (QR Relay Active)'}
+                {isOnline ? 'Online (Cloud Sync Ready)' : 'Offline (Store-and-Forward Active)'}
               </span>
             </p>
           </div>
@@ -75,12 +76,6 @@ export default function RelayNetwork() {
               className="inline-flex items-center gap-1.5 rounded-xl bg-sb-amber px-3.5 py-2 text-xs font-bold text-sb-navy hover:bg-amber-400"
             >
               <PlusCircle className="h-4 w-4" /> Create Request
-            </Link>
-            <Link
-              to="/citizen/qr-scan"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-white hover:bg-white/20"
-            >
-              <ScanLine className="h-4 w-4" /> Scan Incoming QR
             </Link>
             <button
               type="button"
@@ -95,14 +90,27 @@ export default function RelayNetwork() {
         </div>
       </div>
 
-      {/* Integrity Notice */}
-      <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
-        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-sb-amber" />
-        <span>
-          <strong>Security Rule:</strong> QR payloads carry SHA-256 integrity checksums to detect
-          corruption in multi-hop transit, but a checksum alone does not verify authenticity. All
-          relayed requests require coordinator review after cloud sync.
-        </span>
+      {/* Honest Device-to-Device Capability Summary */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-sb-amber" />
+          <div>
+            <strong>Zero-Fake-Delivery Rule:</strong> Relay payloads use SHA-256 checksums, 48h expiry,
+            and zero PII. Status never switches to <em>Relayed to Device</em> or <em>Synced</em> without a
+            verified peer GATT/Broadcast/Gateway ACK. All relayed requests still require Responder
+            verification.
+          </div>
+        </div>
+
+        <div className="flex items-start gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-xs text-sb-navy">
+          <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-sb-blue" />
+          <div>
+            <strong>Platform Channels ({bleCapability?.supported ? 'Web BLE Capable' : 'Browser Fallback Mode'}):</strong>{' '}
+            Uses IndexedDB + <code className="font-mono">BroadcastChannel</code> peer relay, Shelter
+            Gateway HTTP upload, and Web Bluetooth GATT where supported. Continuous background BLE &amp;
+            Wi-Fi Direct require the native Android companion module (<code className="font-mono">android/</code>).
+          </div>
+        </div>
       </div>
 
       {/* Metrics Cards */}
@@ -112,7 +120,7 @@ export default function RelayNetwork() {
           <p className="mt-1 text-2xl font-extrabold text-sb-navy">{stats.locallyCreated}</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Relayed via QR</p>
+          <p className="text-xs font-semibold uppercase text-sb-muted">D2D Relayed</p>
           <p className="mt-1 text-2xl font-extrabold text-sb-blue">{stats.relayed}</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
@@ -124,22 +132,22 @@ export default function RelayNetwork() {
           <p className="mt-1 text-2xl font-extrabold text-sb-success">{stats.synced}</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold uppercase text-sb-muted">Connection</p>
+          <p className="text-xs font-semibold uppercase text-sb-muted">Web Bluetooth</p>
           <div className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold">
-            {isOnline ? (
-              <span className="inline-flex items-center gap-1 text-sb-success">
-                <Wifi className="h-4 w-4" /> Online
+            {bleCapability?.supported ? (
+              <span className="inline-flex items-center gap-1 text-sb-blue">
+                <Bluetooth className="h-4 w-4" /> GATT Ready
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-sb-amber">
-                <WifiOff className="h-4 w-4" /> Offline
+              <span className="inline-flex items-center gap-1 text-slate-500">
+                <WifiOff className="h-4 w-4" /> Browser N/A
               </span>
             )}
           </div>
         </div>
       </div>
 
-      {selectedRequest && <QRGeneratorPanel request={selectedRequest} />}
+      {selectedRequest && <DeviceRelayPanel request={selectedRequest} onRelayed={load} />}
 
       {/* Multi-Hop Request Chains */}
       <div className="grid gap-6 lg:grid-cols-3">
@@ -152,7 +160,7 @@ export default function RelayNetwork() {
             <EmptyState
               icon={GitBranch}
               title="No requests in local relay queue"
-              description="Create an offline request or scan a SignalBridge QR code from another device to begin a relay chain."
+              description="Create an offline request or receive a forwarded envelope over BroadcastChannel / BLE / Gateway to inspect the relay chain."
             />
           ) : (
             overview.requests.map((req) => (
@@ -165,6 +173,10 @@ export default function RelayNetwork() {
                     <span className="rounded-lg bg-sb-navy px-2.5 py-0.5 text-xs font-bold uppercase text-white">
                       {req.category}
                     </span>
+                    <StatusBadge
+                      value={req.deliveryState || 'WAITING_FOR_CONNECTION'}
+                      namespace="deliveryStates"
+                    />
                     <StatusBadge value={req.syncStatus} />
                     <span className="rounded bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-sb-blue">
                       Hops: {req.hopCount || 0}
@@ -187,6 +199,7 @@ export default function RelayNetwork() {
                         {idx > 0 && <ArrowRight className="h-3 w-3 text-slate-400" />}
                         <span className="rounded bg-white px-2 py-0.5 font-mono font-semibold text-sb-navy border border-slate-200">
                           {hop.d}
+                          {hop.c ? ` (${hop.c})` : ''}
                         </span>
                       </React.Fragment>
                     ))}
@@ -194,7 +207,7 @@ export default function RelayNetwork() {
                       <>
                         <ArrowRight className="h-3 w-3 text-sb-success" />
                         <span className="rounded bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">
-                          AWS Cloud
+                          Server Synced
                         </span>
                       </>
                     )}
@@ -207,7 +220,7 @@ export default function RelayNetwork() {
                     onClick={() => setSelectedRequest(req)}
                     className="inline-flex items-center gap-1.5 rounded-lg bg-sb-navy px-3 py-1.5 text-xs font-semibold text-white hover:bg-sb-midnight"
                   >
-                    <QrCode className="h-3.5 w-3.5" /> Re-Export Relay QR (Pass to Next Device)
+                    <Radio className="h-3.5 w-3.5" /> Transmit via D2D / Shelter Gateway
                   </button>
                 </div>
               </div>

@@ -38,7 +38,7 @@ export default function ProductScreenshotsShowcase() {
             <div className="overflow-hidden rounded-xl border border-slate-800 bg-sb-bg">
               <img
                 src={laptopRelayImg}
-                alt="SignalBridge Offline Relay Network console showing local queue metrics and multi-hop QR relay status on desktop"
+                alt="SignalBridge Offline Relay Network console showing local queue metrics and store-and-forward relay status on desktop"
                 loading="lazy"
                 decoding="async"
                 className="h-auto w-full object-cover"
@@ -47,7 +47,7 @@ export default function ProductScreenshotsShowcase() {
           </div>
           <div className="mx-auto h-3 w-4/5 rounded-b-xl bg-slate-700" />
           <p className="mt-3 text-xs font-semibold text-sb-navy">
-            Offline Multi-Hop QR Relay Console — tracks IndexedDB device alias, hop chain, and cloud sync state.
+            Offline Store-and-Forward Relay Console — tracks IndexedDB device alias, multi-hop relay chain, and server synchronization state.
           </p>
         </div>
 

@@ -1,17 +1,24 @@
-import React, { useEffect, useState } from 'react';
-import { AlertTriangle, ClipboardCheck, MapPin } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AlertTriangle, ClipboardCheck, MapPin, ShieldAlert } from 'lucide-react';
 import { volunteerService } from '../../services/volunteerService';
+import { requestService } from '../../services/requestService';
 import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from '../../contexts/ToastContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { EmptyState } from '../../components/common/EmptyState';
 
 export default function AvailableTasks() {
   const { user } = useAuth();
+  const toast = useToast();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [busyId, setBusyId] = useState('');
 
-  useEffect(() => {
+  const isVerified =
+    user?.responderVerificationStatus === 'verified' || user?.volunteerStatus === 'verified';
+
+  const load = useCallback(() => {
     setLoading(true);
     setError('');
     volunteerService
@@ -25,21 +32,50 @@ export default function AvailableTasks() {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const handleAccept = async (requestId) => {
+    setBusyId(requestId);
+    try {
+      await requestService.acceptIncident(requestId, `Accepted via responder queue by ${user?.name}`);
+      toast.success('Incident locked & assigned to you cleanly.');
+      load();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Unable to claim incident.');
+      load();
+    } finally {
+      setBusyId('');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-sb-navy">Available Verified Requests</h1>
+        <h1 className="text-2xl font-extrabold text-sb-navy">Eligible Responder Queue</h1>
         <p className="text-sm text-sb-muted">
-          Coordinator-verified community requests awaiting dispatch. Private citizen identities are omitted.
+          Filtered by coordinator verification, emergency category, and specialist safety training.
         </p>
       </div>
 
-      {user?.volunteerStatus !== 'verified' && (
+      {!isVerified && (
         <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-sb-amber" />
           <span>
-            Only coordinator-verified volunteers can inspect verified community requests. Your
-            current status is <strong className="uppercase">{user?.volunteerStatus}</strong>.
+            Only coordinator-verified responders can claim incidents. Your current status is{' '}
+            <strong className="uppercase">{user?.volunteerStatus}</strong>.
+          </span>
+        </div>
+      )}
+
+      {user?.role === 'volunteer' && (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-sky-200 bg-sky-50 p-3.5 text-xs text-sb-navy">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-sb-blue" />
+          <span>
+            <strong>Safety Gate:</strong> Hazardous floodwater/swift-water rescue requests are routed
+            to specialist rescue units or certified responders—never enter hazardous water without
+            training.
           </span>
         </div>
       )}
@@ -55,8 +91,8 @@ export default function AvailableTasks() {
       ) : !error && requests.length === 0 ? (
         <EmptyState
           icon={ClipboardCheck}
-          title="No unassigned verified requests"
-          description="All currently verified requests have been assigned or completed."
+          title="No unassigned eligible incidents"
+          description="All matching requests in your category scope are currently assigned or resolved."
         />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -67,17 +103,32 @@ export default function AvailableTasks() {
                   {req.category}
                 </span>
                 <div className="flex gap-1.5">
-                  <StatusBadge value={req.status} />
-                  <StatusBadge value={req.verifiedUrgency || 'unreviewed'} namespace="urgency" />
+                  <StatusBadge
+                    value={req.incidentState || 'PENDING'}
+                    namespace="incidentStates"
+                  />
+                  <StatusBadge
+                    value={req.verifiedUrgency || req.priority || 'unreviewed'}
+                    namespace="urgency"
+                  />
                 </div>
               </div>
               <p className="mt-3 text-sm text-sb-text">{req.description}</p>
               <p className="mt-2 flex items-center gap-1.5 text-xs text-sb-muted">
                 <MapPin className="h-3.5 w-3.5 text-sb-blue" /> {req.approximateLocation}
               </p>
-              <p className="mt-2 text-[11px] text-sb-muted">
-                Coordinators assign verified volunteers via Smart Dispatch.
-              </p>
+              {isVerified && (
+                <div className="mt-3 border-t border-slate-100 pt-3">
+                  <button
+                    type="button"
+                    disabled={busyId === req.requestId}
+                    onClick={() => handleAccept(req.requestId)}
+                    className="rounded-lg bg-sb-blue px-3.5 py-1.5 text-xs font-bold text-white hover:bg-blue-600 disabled:opacity-60"
+                  >
+                    {busyId === req.requestId ? 'Accepting...' : 'Accept Incident Atomically'}
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>

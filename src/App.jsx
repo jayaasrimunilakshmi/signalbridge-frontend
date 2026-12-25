@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { NetworkProvider } from './contexts/NetworkContext';
+import { SocketProvider } from './contexts/SocketContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { PublicLayout } from './layouts/PublicLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
@@ -29,11 +30,12 @@ import CreateRequest from './pages/citizen/CreateRequest';
 import MyRequests from './pages/citizen/MyRequests';
 import RequestDetails from './pages/citizen/RequestDetails';
 import OfflineRequests from './pages/citizen/OfflineRequests';
-import QRGenerator from './pages/citizen/QRGenerator';
-import QRScanner from './pages/citizen/QRScanner';
 import RelayNetwork from './pages/citizen/RelayNetwork';
 import VoiceAssistant from './pages/citizen/VoiceAssistant';
 import EmergencyAlerts from './pages/citizen/EmergencyAlerts';
+
+// Official Multi-Responder Console (Police, Ambulance / EMS, Flood Rescue)
+import ResponderConsole from './pages/responder/ResponderConsole';
 
 // Common Pages
 import ProfileSettings from './pages/common/ProfileSettings';
@@ -64,7 +66,7 @@ import SmartDispatch from './pages/admin/SmartDispatch';
 import Predictions from './pages/admin/Predictions';
 
 /**
- * Allows offline-first tools (/citizen/create, /citizen/offline, /citizen/qr-*)
+ * Allows offline-first tools (/citizen/create, /citizen/offline, /citizen/relay-network)
  * to use DashboardLayout when signed in, or PublicLayout when offline/unauthenticated.
  */
 function AdaptiveOfflineShell() {
@@ -79,104 +81,135 @@ export default function App() {
         <ToastProvider>
           <AuthProvider>
             <NetworkProvider>
-              <BrowserRouter>
-              <Routes>
-                {/* Public Routes */}
-                <Route element={<PublicLayout />}>
-                  <Route path="/" element={<Landing />} />
-                  <Route path="/about" element={<About />} />
-                  <Route path="/how-it-works" element={<HowItWorks />} />
-                  <Route path="/resources" element={<Resources />} />
-                  <Route path="/contact" element={<Contact />} />
-                  <Route path="/register" element={<Register />} />
-                  <Route path="/login" element={<Login />} />
-                  <Route path="/verify-email" element={<VerifyEmail />} />
-                  <Route path="/forgot-password" element={<ForgotPassword />} />
-                  <Route path="/reset-password" element={<ResetPassword />} />
-                </Route>
+              <SocketProvider>
+                <BrowserRouter>
+                <Routes>
+                  {/* Public Routes */}
+                  <Route element={<PublicLayout />}>
+                    <Route path="/" element={<Landing />} />
+                    <Route path="/about" element={<About />} />
+                    <Route path="/how-it-works" element={<HowItWorks />} />
+                    <Route path="/resources" element={<Resources />} />
+                    <Route path="/contact" element={<Contact />} />
+                    <Route path="/register" element={<Register />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/verify-email" element={<VerifyEmail />} />
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
+                    <Route path="/reset-password" element={<ResetPassword />} />
+                  </Route>
 
-                {/* Offline-Capable Citizen & QR Relay Routes (Works Authenticated or Offline Guest) */}
-                <Route element={<AdaptiveOfflineShell />}>
-                  <Route path="/citizen/create" element={<CreateRequest />} />
-                  <Route path="/citizen/offline" element={<OfflineRequests />} />
-                  <Route path="/citizen/qr-generate" element={<QRGenerator />} />
-                  <Route path="/citizen/qr-scan" element={<QRScanner />} />
-                  <Route path="/citizen/relay-network" element={<RelayNetwork />} />
-                  <Route path="/citizen/voice-assistant" element={<VoiceAssistant />} />
-                  <Route path="/citizen/emergency-alerts" element={<EmergencyAlerts />} />
-                </Route>
+                  {/* Offline-Capable Citizen & D2D Relay Routes (Works Authenticated or Offline Guest) */}
+                  <Route element={<AdaptiveOfflineShell />}>
+                    <Route path="/citizen/create" element={<CreateRequest />} />
+                    <Route path="/citizen/offline" element={<OfflineRequests />} />
+                    <Route path="/citizen/relay-network" element={<RelayNetwork />} />
+                    <Route path="/citizen/voice-assistant" element={<VoiceAssistant />} />
+                    <Route path="/citizen/emergency-alerts" element={<EmergencyAlerts />} />
+                  </Route>
 
-                {/* Protected Citizen Routes */}
-                <Route
-                  element={
-                    <ProtectedRoute allowedRoles={['citizen']}>
-                      <DashboardLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route path="/citizen" element={<CitizenDashboard />} />
-                  <Route path="/citizen/requests" element={<MyRequests />} />
-                  <Route path="/citizen/requests/:requestId" element={<RequestDetails />} />
-                </Route>
+                  {/* Protected Citizen Routes */}
+                  <Route
+                    element={
+                      <ProtectedRoute allowedRoles={['citizen']}>
+                        <DashboardLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="/citizen" element={<CitizenDashboard />} />
+                    <Route path="/citizen/requests" element={<MyRequests />} />
+                    <Route path="/citizen/requests/:requestId" element={<RequestDetails />} />
+                  </Route>
 
-                {/* Protected Volunteer Routes */}
-                <Route
-                  element={
-                    <ProtectedRoute allowedRoles={['volunteer']}>
-                      <DashboardLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route path="/volunteer" element={<VolunteerDashboard />} />
-                  <Route path="/volunteer/assigned" element={<AssignedRequests />} />
-                  <Route path="/volunteer/available-tasks" element={<AvailableTasks />} />
-                  <Route path="/volunteer/availability" element={<MyAvailability />} />
-                  <Route path="/volunteer/resources" element={<AvailableResources />} />
-                  <Route path="/volunteer/profile" element={<VolunteerProfile />} />
-                  <Route path="/volunteer/history" element={<TaskHistory />} />
-                </Route>
+                  {/* Protected Official Responder Dashboards */}
+                  <Route
+                    element={
+                      <ProtectedRoute allowedRoles={['police']}>
+                        <DashboardLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="/police" element={<ResponderConsole roleType="police" />} />
+                  </Route>
+                  <Route
+                    element={
+                      <ProtectedRoute allowedRoles={['ambulance']}>
+                        <DashboardLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="/ambulance" element={<ResponderConsole roleType="ambulance" />} />
+                  </Route>
+                  <Route
+                    element={
+                      <ProtectedRoute allowedRoles={['rescue']}>
+                        <DashboardLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="/rescue" element={<ResponderConsole roleType="rescue" />} />
+                  </Route>
 
-                {/* Protected Shared Account Settings Route */}
-                <Route
-                  element={
-                    <ProtectedRoute allowedRoles={['citizen', 'volunteer', 'admin']}>
-                      <DashboardLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route path="/settings" element={<ProfileSettings />} />
-                </Route>
+                  {/* Protected Volunteer & Responder Shared Operational Routes */}
+                  <Route
+                    element={
+                      <ProtectedRoute allowedRoles={['volunteer', 'police', 'ambulance', 'rescue']}>
+                        <DashboardLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="/volunteer" element={<VolunteerDashboard />} />
+                    <Route path="/volunteer/assigned" element={<AssignedRequests />} />
+                    <Route path="/volunteer/available-tasks" element={<AvailableTasks />} />
+                    <Route path="/volunteer/availability" element={<MyAvailability />} />
+                    <Route path="/volunteer/resources" element={<AvailableResources />} />
+                    <Route path="/volunteer/profile" element={<VolunteerProfile />} />
+                    <Route path="/volunteer/history" element={<TaskHistory />} />
+                  </Route>
 
-                {/* Protected Admin / Coordinator Routes */}
-                <Route
-                  element={
-                    <ProtectedRoute allowedRoles={['admin']}>
-                      <DashboardLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route path="/admin" element={<AdminDashboard />} />
-                  <Route path="/admin/requests" element={<RequestManagement />} />
-                  <Route path="/admin/resources" element={<ResourceManagement />} />
-                  <Route path="/admin/volunteers" element={<VolunteerManagement />} />
-                  <Route path="/admin/citizens" element={<CitizenManagement />} />
-                  <Route path="/admin/alerts" element={<AlertManagement />} />
-                  <Route path="/admin/allocation" element={<RequestAllocation />} />
-                  <Route path="/admin/analytics" element={<Analytics />} />
-                  <Route path="/admin/sync" element={<SyncMonitor />} />
-                  <Route path="/admin/logs" element={<ActivityLogs />} />
-                  <Route path="/admin/ai-intelligence" element={<AiIntelligence />} />
-                  <Route path="/admin/resource-intelligence" element={<ResourceIntelligence />} />
-                  <Route path="/admin/smart-dispatch" element={<SmartDispatch />} />
-                  <Route path="/admin/predictions" element={<Predictions />} />
-                </Route>
+                  {/* Protected Shared Account Settings Route */}
+                  <Route
+                    element={
+                      <ProtectedRoute
+                        allowedRoles={['citizen', 'volunteer', 'police', 'ambulance', 'rescue', 'admin']}
+                      >
+                        <DashboardLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="/settings" element={<ProfileSettings />} />
+                  </Route>
 
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </BrowserRouter>
-          </NetworkProvider>
-        </AuthProvider>
-      </ToastProvider>
+                  {/* Protected Admin / Coordinator Routes */}
+                  <Route
+                    element={
+                      <ProtectedRoute allowedRoles={['admin']}>
+                        <DashboardLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="/admin" element={<AdminDashboard />} />
+                    <Route path="/admin/requests" element={<RequestManagement />} />
+                    <Route path="/admin/resources" element={<ResourceManagement />} />
+                    <Route path="/admin/volunteers" element={<VolunteerManagement />} />
+                    <Route path="/admin/citizens" element={<CitizenManagement />} />
+                    <Route path="/admin/alerts" element={<AlertManagement />} />
+                    <Route path="/admin/allocation" element={<RequestAllocation />} />
+                    <Route path="/admin/analytics" element={<Analytics />} />
+                    <Route path="/admin/sync" element={<SyncMonitor />} />
+                    <Route path="/admin/logs" element={<ActivityLogs />} />
+                    <Route path="/admin/ai-intelligence" element={<AiIntelligence />} />
+                    <Route path="/admin/resource-intelligence" element={<ResourceIntelligence />} />
+                    <Route path="/admin/smart-dispatch" element={<SmartDispatch />} />
+                    <Route path="/admin/predictions" element={<Predictions />} />
+                  </Route>
+
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </BrowserRouter>
+              </SocketProvider>
+            </NetworkProvider>
+          </AuthProvider>
+        </ToastProvider>
     </LanguageProvider>
   </MotionConfig>
   );

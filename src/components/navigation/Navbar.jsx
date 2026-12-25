@@ -44,6 +44,12 @@ export function Navbar({ transparentHero = false }) {
       ? '/admin'
       : user?.role === 'volunteer'
       ? '/volunteer'
+      : user?.role === 'police'
+      ? '/police'
+      : user?.role === 'ambulance'
+      ? '/ambulance'
+      : user?.role === 'rescue'
+      ? '/rescue'
       : '/citizen';
 
   const handleLogout = async () => {

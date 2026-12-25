@@ -37,7 +37,7 @@ const STORY_SCENES = [
     tag: '04 • SignalBridge Orchestration',
     title: 'Disruption Detected — Offline Requests Organized',
     caption:
-      'Checksummed peer QR relays and edge carriers route trapped SOS packets upward into SignalBridge priority queues.',
+      'Store-and-forward D2D relays (BLE GATT, local peer broadcast, Shelter Gateways, and Android native mesh) route trapped SOS packets into SignalBridge multi-responder queues.',
     tamil: 'சிக்னல்பிரிட்ஜ் ஆஃப்லைன் கோரிக்கைகளை வகைப்படுத்தி ஒருங்கிணைக்கிறது',
     accent: '#F59E0B',
   },

@@ -2,8 +2,12 @@ import api from './api';
 import { syncPendingOfflineRequests } from '../offline/syncEngine';
 
 export const syncService = {
-  async validateQrOnServer(payload) {
-    const { data } = await api.post('/qr/validate', { payload });
+  async validateRelayEnvelope(payload) {
+    const { data } = await api.post('/relay/validate', { payload });
+    return data.data;
+  },
+  async sendGatewayRelay(payload) {
+    const { data } = await api.post('/relay/gateway', { payload, source: 'shelter_gateway' });
     return data.data;
   },
   async syncAllPending() {
@@ -76,5 +80,33 @@ export const syncService = {
   async deactivateAlert(alertId) {
     const { data } = await api.patch(`/alerts/${alertId}/deactivate`);
     return data.data.alert;
+  },
+  async listNotifications(params = {}) {
+    const { data } = await api.get('/notifications', { params });
+    return data.data;
+  },
+  async markNotificationDelivered(notificationId) {
+    const { data } = await api.patch(`/notifications/${notificationId}/delivered`);
+    return data.data.notification;
+  },
+  async acknowledgeNotification(notificationId) {
+    const { data } = await api.patch(`/notifications/${notificationId}/acknowledge`);
+    return data.data.notification;
+  },
+  async listNotificationsAudit(params = {}) {
+    const { data } = await api.get('/notifications/audit', { params });
+    return data.data;
+  },
+  async registerDevice(payload) {
+    const { data } = await api.post('/devices/register', payload);
+    return data.data.device;
+  },
+  async listShelterGateways() {
+    const { data } = await api.get('/devices/gateways');
+    return data.data;
+  },
+  async responderHeartbeat(payload = {}) {
+    const { data } = await api.post('/devices/heartbeat', payload);
+    return data.data;
   },
 };

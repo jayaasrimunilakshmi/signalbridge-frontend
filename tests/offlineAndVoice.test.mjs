@@ -1,9 +1,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { extractStructuredVoiceRequest } from '../src/features/voice-assistant/voiceParser.js';
-import { buildCompactQrPayload, validateQrString } from '../src/offline/qrService.js';
+import { buildRelayEnvelope, validateRelayEnvelope } from '../src/offline/relayProtocol.js';
 
-describe('Frontend Voice Parser & Multi-Hop QR Payload Integrity', () => {
+describe('Frontend Voice Parser & Store-and-Forward Relay Envelope Integrity', () => {
   it('extracts emergency category and location from English and Tamil transcripts', () => {
     const enRes = extractStructuredVoiceRequest(
       'Need insulin and doctor urgently near Velachery School'
@@ -15,26 +15,44 @@ describe('Frontend Voice Parser & Multi-Hop QR Payload Integrity', () => {
     assert.equal(taRes.category, 'water');
   });
 
-  it('builds and validates multi-hop v2 QR payloads and rejects PII/checksum tampering', () => {
-    const payload = buildCompactQrPayload({
-      requestId: '42f04627-20da-4246-a144-cdb00a5c1323',
-      category: 'water',
-      description: '13 members in 3rd floor',
-      approximateLocation: 'Coimbatore Ward 4',
-      coordinates: {},
-      offlineCreatedAt: '2026-12-21T09:42:38.575Z',
-      hops: [
-        { d: 'SB-DEV1', t: '2026-12-21T09:42:38.575Z' },
-        { d: 'SB-DEV2', t: '2026-12-21T09:45:00.000Z' },
-      ],
-    });
+  it('builds and validates device-to-device relay envelopes and rejects PII, expiry, and tampering', () => {
+    const now = new Date().toISOString();
+    const futureExpiry = new Date(Date.now() + 3600 * 1000).toISOString();
 
-    assert.equal(payload.v, 2);
-    assert.equal(payload.coords, undefined);
-    const validated = validateQrString(JSON.stringify(payload));
+    const envelope = buildRelayEnvelope(
+      {
+        requestId: '42f04627-20da-4246-a144-cdb00a5c1323',
+        category: 'rescue',
+        description: '4 stranded on roof near Adyar canal',
+        approximateLocation: 'Adyar Canal Ward 4',
+        priority: 'high',
+        coordinates: {},
+        offlineCreatedAt: now,
+        expiresAt: futureExpiry,
+        hops: [
+          { d: 'SB-DEV1', t: now, ch: 'ble_gatt' },
+          { d: 'SB-DEV2', t: futureExpiry, ch: 'wifi_direct' },
+        ],
+      },
+      'ble_gatt'
+    );
+
+    assert.equal(envelope.v, 2);
+    assert.equal(envelope.coords, undefined);
+    const validated = validateRelayEnvelope(JSON.stringify(envelope));
     assert.equal(validated.hops.length, 2);
 
-    assert.throws(() => validateQrString(JSON.stringify({ ...payload, password: 'secret' })));
-    assert.throws(() => validateQrString(JSON.stringify({ ...payload, checksum: '0000000000000000' })));
+    assert.throws(() => validateRelayEnvelope(JSON.stringify({ ...envelope, password: 'secret' })));
+    assert.throws(() =>
+      validateRelayEnvelope(JSON.stringify({ ...envelope, checksum: '0000000000000000' }))
+    );
+    assert.throws(() =>
+      validateRelayEnvelope(
+        JSON.stringify({
+          ...envelope,
+          expiresAt: new Date(Date.now() - 60000).toISOString(),
+        })
+      )
+    );
   });
 });

@@ -15,7 +15,6 @@ import {
   LogIn,
   Mic,
   PackageCheck,
-  QrCode,
   Radio,
   Share2,
   ShieldCheck,
@@ -86,6 +85,8 @@ export default function Landing() {
       ? '/admin'
       : user.role === 'volunteer'
       ? '/volunteer'
+      : ['police', 'ambulance', 'rescue'].includes(user.role)
+      ? `/${user.role}`
       : '/citizen'
     : '/citizen/offline';
 
@@ -211,8 +212,8 @@ export default function Landing() {
     {
       icon: Share2,
       tag: 'Core 02',
-      title: 'Multi-Hop Cryptographic QR Relay',
-      desc: 'Line-of-sight peer-to-peer v2 QR packets verified via SHA-256 checksums, tracking device hop paths without transmitting private credentials.',
+      title: 'Store-and-Forward D2D Relay Hub',
+      desc: 'SHA-256 verified v2 packets route over Web Bluetooth GATT, local peer broadcast, Shelter Gateways, and companion Android BLE/Wi-Fi Direct with zero PII.',
       to: '/citizen/relay-network',
       accent: 'text-amber-300 bg-amber-500/15 border-amber-400/20',
     },
@@ -255,11 +256,11 @@ export default function Landing() {
       role: 'Administrator / Control Center',
       badge: 'Command Authority',
       summary:
-        'Full operational command across emergency triage, AI risk scoring, volunteer verification, supply allocation, and tamper-evident audit logs.',
+        'Full operational command across emergency triage, AI risk scoring, responder verification, atomic dispatch, escalation sweeps, and audit logs.',
       capabilities: [
-        'Approve incoming offline QR batches & review conflict warnings',
-        'Inspect demand forecasts, shortages & duplicate clusters',
-        'Verify responder credentials & publish zone advisories',
+        'Approve incoming offline D2D batches & inspect notification ACKs',
+        'Verify Volunteer, Police, Ambulance & Rescue credentials',
+        'Monitor unconfirmed responders & trigger automatic escalations',
       ],
       primaryTo: user?.role === 'admin' ? '/admin' : '/login',
       primaryLabel: user?.role === 'admin' ? 'Open Command Center' : 'Control Center Login',
@@ -270,37 +271,37 @@ export default function Landing() {
       iconBg: 'bg-sb-blue/20 text-sky-300',
     },
     {
-      role: 'Rescue Team',
-      badge: 'Tactical Dispatch',
+      role: 'Police, Ambulance & Rescue',
+      badge: 'Official Dispatch',
       summary:
-        'Coordinate field extractions and zone deployments using real priority rankings, sector coordinates, and verified local staging shelters.',
+        'Category-routed consoles for Police, EMS / Ambulance, and Disaster Rescue units with real-time Socket.IO alerts, atomic locks, and completion confirmation.',
       capabilities: [
-        'Follow human-approved smart dispatch priority assignments',
-        'Navigate verified sector alerts and nearby supply depots',
-        'Track real-time extraction status from dispatch to completion',
+        'Receive targeted incidents by emergency category & severity',
+        'Claim incidents atomically (no race conflicts) or request backup',
+        'Mark resolution only after verified field completion',
       ],
-      primaryTo: user?.role === 'admin' ? '/admin/smart-dispatch' : '/volunteer/assigned',
-      primaryLabel: 'Open Dispatch Operations',
-      secondaryTo: '/citizen/emergency-alerts',
-      secondaryLabel: 'View Active Zone Alerts',
+      primaryTo: ['police', 'ambulance', 'rescue'].includes(user?.role) ? `/${user.role}` : '/login',
+      primaryLabel: 'Open Responder Console',
+      secondaryTo: '/register?role=rescue',
+      secondaryLabel: 'Register Police / EMS / Rescue',
       borderClass: 'border-cyan-400/25',
       icon: Compass,
       iconBg: 'bg-cyan-500/20 text-cyan-300',
     },
     {
-      role: 'Volunteers',
+      role: 'Community Volunteers',
       badge: 'Field Continuity',
       summary:
-        'Act as physical connectivity bridges between blackout neighborhoods and active towers while managing frontline emergency relief inventory.',
+        'Verified volunteers assist eligible requests safely within their certified skill scope and relay offline shelter packets without performing unsafe hazard rescues.',
       capabilities: [
-        'Scan stranded citizens’ offline QR codes into local carrier queue',
-        'Auto-sync multi-hop requests immediately upon regaining coverage',
+        'Carry & sync store-and-forward requests from disconnected areas',
+        'Accept verified community tasks matched to training certifications',
         'Manage available water, medical, shelter & food stock',
       ],
       primaryTo: user?.role === 'volunteer' ? '/volunteer' : '/register?role=volunteer',
       primaryLabel: user?.role === 'volunteer' ? 'Volunteer Console' : 'Register as Volunteer',
-      secondaryTo: '/citizen/qr-scan',
-      secondaryLabel: 'Launch QR Relay Scanner',
+      secondaryTo: '/citizen/relay-network',
+      secondaryLabel: 'Launch D2D Relay Hub',
       borderClass: 'border-emerald-400/25',
       icon: HeartHandshake,
       iconBg: 'bg-emerald-500/20 text-emerald-300',
@@ -311,32 +312,32 @@ export default function Landing() {
     {
       step: '01',
       title: 'Incident Detection',
-      detail: 'Citizens or sensors log distress offline into IndexedDB when cellular links drop.',
+      detail: 'Citizens submit ONE bilingual SOS online or into durable IndexedDB storage.',
     },
     {
       step: '02',
-      title: 'Signed QR Packaging',
-      detail: 'Zero-PII v2 payload is signed with pure-JS SHA-256 integrity verification.',
+      title: 'Store & Forward Packet',
+      detail: 'Zero-PII v2 envelope with 48h TTL and pure-JS SHA-256 checksum.',
     },
     {
       step: '03',
-      title: 'Edge Carrier Relay',
-      detail: 'Passing responders scan and carry packets physically out of disrupted sectors.',
+      title: 'D2D & Gateway Relay',
+      detail: 'Forwarded honestly via Web BLE, local peers, Shelter Gateways, or Android mesh.',
     },
     {
       step: '04',
-      title: 'Gateway Deduplication',
-      detail: 'First connected device syncs to Express/MongoDB via idempotent UUID check.',
+      title: 'Multi-Responder Push',
+      detail: 'Routes simultaneously to verified Police, Ambulance, Rescue & eligible Volunteers.',
     },
     {
       step: '05',
-      title: 'AI Triage & Matching',
-      detail: 'Advisories evaluate urgency and shortage impacts for coordinator review.',
+      title: 'Atomic Lock & Backup',
+      detail: 'Race-safe claims, check-in timers, and automatic escalation if unreachable.',
     },
     {
       step: '06',
-      title: 'Dispatch & Recovery',
-      detail: 'Verified rescue teams respond on the ground until resolution is logged.',
+      title: 'Verified Resolution',
+      detail: 'Incidents remain tracked and open until completion is explicitly confirmed.',
     },
   ];
 
@@ -429,10 +430,10 @@ export default function Landing() {
                 <WifiOff className="h-3.5 w-3.5" /> Create Offline SOS
               </Link>
               <Link
-                to="/citizen/qr-scan"
+                to="/citizen/relay-network"
                 className="inline-flex items-center gap-1.5 font-semibold text-slate-300 transition hover:text-white"
               >
-                <QrCode className="h-3.5 w-3.5" /> Relay QR Scanner
+                <Radio className="h-3.5 w-3.5" /> D2D Relay Hub
               </Link>
               {!user && (
                 <Link
@@ -590,7 +591,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* 3. Section A: How SignalBridge Works (Interactive 3D Pipeline + QR Simulator) */}
+      {/* 3. Section A: How SignalBridge Works (Interactive 3D Pipeline + D2D Simulation) */}
       <section id="how-it-works" className="border-t border-white/10 bg-[#030712] py-16 sm:py-20">
         <div className="mx-auto w-full max-w-[1440px] space-y-10 px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -636,7 +637,7 @@ export default function Landing() {
               Engineered for Reliability Under Failure
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-              Every SignalBridge module operates cleanly online or degrades gracefully into offline storage and peer QR transfer.
+              Every SignalBridge module operates cleanly online or degrades gracefully into offline storage and store-and-forward device relay.
             </p>
           </div>
 
@@ -791,14 +792,14 @@ export default function Landing() {
 
           {statsError ? (
             <div className="rounded-2xl border border-amber-400/25 bg-amber-500/10 p-4 text-sm text-amber-200">
-              Live database telemetry is unavailable while offline. Offline QR request creation and IndexedDB queuing remain operational.
+              Live database telemetry is unavailable while offline. Offline SOS request creation and IndexedDB queuing remain operational.
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
               {[
                 { label: 'Total Requests', val: stats?.totalRequests ?? 0, accent: 'text-white' },
                 { label: 'Completed Requests', val: stats?.completedRequests ?? 0, accent: 'text-emerald-400' },
-                { label: 'Offline QR Synced', val: stats?.offlineSyncedRequests ?? 0, accent: 'text-amber-300' },
+                { label: 'Offline D2D Synced', val: stats?.offlineSyncedRequests ?? 0, accent: 'text-amber-300' },
                 { label: 'Verified Resources', val: stats?.verifiedResources ?? 0, accent: 'text-sky-300' },
                 { label: 'Verified Volunteers', val: stats?.verifiedVolunteers ?? 0, accent: 'text-white' },
               ].map((stat) => (
@@ -838,7 +839,7 @@ export default function Landing() {
                 to="/citizen/offline"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#030712] hover:bg-sky-100"
               >
-                <QrCode className="h-3.5 w-3.5" /> Test Offline Hub
+                <Radio className="h-3.5 w-3.5" /> Test Offline Hub
               </Link>
             </div>
 

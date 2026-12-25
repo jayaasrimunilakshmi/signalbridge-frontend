@@ -152,7 +152,7 @@ export default function RequestManagement() {
         <EmptyState
           icon={ClipboardList}
           title="No matching emergency requests"
-          description="Try clearing filters or wait for new citizen/QR requests."
+          description="Try clearing filters or wait for incoming citizen/D2D relay requests."
         />
       ) : (
         <div className="space-y-4">
@@ -167,10 +167,13 @@ export default function RequestManagement() {
                     {t(`categories.${req.category}`)}
                   </span>
                   <StatusBadge value={req.status} />
+                  {req.incidentState && (
+                    <StatusBadge value={req.incidentState} namespace="incidentStates" />
+                  )}
                   <StatusBadge value={req.verifiedUrgency || 'unreviewed'} namespace="urgency" />
                   {req.offlineOrigin && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
-                      <WifiOff className="h-3 w-3" /> Offline/QR
+                      <WifiOff className="h-3 w-3" /> Offline/D2D
                     </span>
                   )}
                 </div>
@@ -180,7 +183,8 @@ export default function RequestManagement() {
               <p className="mt-3 text-sm text-sb-text">{req.description}</p>
               <p className="mt-1 text-xs text-sb-muted">
                 Location: <strong>{req.approximateLocation}</strong> • Reported by:{' '}
-                {req.createdBy?.name || 'Offline QR Relay'}
+                {req.createdBy?.name || 'Offline D2D Relay'}
+                {req.primaryResponderRole && ` • Assigned Unit: ${req.primaryResponderRole.toUpperCase()}`}
               </p>
 
               {req.urgencySuggestion?.level && (

@@ -15,8 +15,11 @@ export const registerFormSchema = z
     password: passwordRule,
     confirmPassword: z.string(),
     preferredLanguage: z.enum(['en', 'ta']).default('en'),
-    role: z.enum(['citizen', 'volunteer']),
+    role: z.enum(['citizen', 'volunteer', 'police', 'ambulance', 'rescue']),
     serviceArea: z.string().trim().max(120).optional().default(''),
+    department: z.string().trim().max(120).optional().default(''),
+    badgeReference: z.string().trim().max(80).optional().default(''),
+    certificationsText: z.string().trim().max(300).optional().default(''),
     acceptedTerms: z.literal(true, {
       errorMap: () => ({ message: 'You must accept the terms and privacy notice' }),
     }),
@@ -32,7 +35,7 @@ export const loginFormSchema = z.object({
 });
 
 export const emergencyRequestFormSchema = z.object({
-  category: z.enum(['food', 'water', 'shelter', 'medical', 'other']),
+  category: z.enum(['food', 'water', 'shelter', 'medical', 'rescue', 'police', 'other']),
   description: z.string().trim().min(5, 'Please provide at least 5 characters').max(1200),
   approximateLocation: z.string().trim().min(2, 'Approximate location is required').max(200),
 });

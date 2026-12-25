@@ -71,13 +71,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/citizen/qr-scan" className="transition hover:text-white">
-                  {t('citizen.qrScanner')}
-                </Link>
-              </li>
-              <li>
                 <Link to="/citizen/relay-network" className="transition hover:text-white">
-                  Multi-Hop QR Relay
+                  D2D Mesh & Shelter Relay
                 </Link>
               </li>
             </ul>
@@ -107,7 +102,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row">
           <p>© {new Date().getFullYear()} SignalBridge Community Resilience Platform.</p>
-          <p>Offline-First PWA, Cryptographic QR Relay & Coordinated Dispatch Architecture.</p>
+          <p>Offline-First PWA, Store-and-Forward D2D Relay & Multi-Responder Dispatch Architecture.</p>
         </div>
       </div>
     </footer>

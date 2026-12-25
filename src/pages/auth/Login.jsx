@@ -25,13 +25,19 @@ export default function Login() {
   const getRoleDashboard = (role) => {
     if (role === 'admin') return '/admin';
     if (role === 'volunteer') return '/volunteer';
+    if (role === 'police') return '/police';
+    if (role === 'ambulance') return '/ambulance';
+    if (role === 'rescue') return '/rescue';
     return '/citizen';
   };
 
   const isRouteAllowedForRole = (path, role) => {
     if (!path || path === '/login' || path === '/register') return false;
     if (path.startsWith('/admin')) return role === 'admin';
-    if (path.startsWith('/volunteer')) return role === 'volunteer';
+    if (path.startsWith('/volunteer')) return ['volunteer', 'police', 'ambulance', 'rescue'].includes(role);
+    if (path.startsWith('/police')) return role === 'police';
+    if (path.startsWith('/ambulance')) return role === 'ambulance';
+    if (path.startsWith('/rescue')) return role === 'rescue';
     if (path.startsWith('/citizen')) return role === 'citizen';
     return true;
   };

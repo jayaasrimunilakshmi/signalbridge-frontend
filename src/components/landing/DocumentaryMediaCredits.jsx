@@ -5,6 +5,10 @@ import floodRoadwayImg from '../../assets/images/photos/flood-roadway-aerial.web
 import volunteersSuppliesImg from '../../assets/images/photos/volunteers-supplies.webp';
 import reliefAirliftImg from '../../assets/images/photos/relief-airlift.webp';
 import floodSandbagsImg from '../../assets/images/photos/flood-sandbags.webp';
+import rescueBoatImg from '../../assets/images/photos/water-rescue-boat.webp';
+import ambulanceStagingImg from '../../assets/images/photos/ambulance-staging.webp';
+import policeUnitImg from '../../assets/images/photos/police-disaster-unit.webp';
+import controlRoomImg from '../../assets/images/photos/control-room-eoc.webp';
 
 const DOCUMENTARY_PHOTOS = [
   {
@@ -62,6 +66,50 @@ const DOCUMENTARY_PHOTOS = [
     license: 'CC BY-SA 4.0',
     sourceUrl:
       'https://commons.wikimedia.org/wiki/File:Hessian_sandbags_as_flood_protection.jpg',
+  },
+  {
+    src: rescueBoatImg,
+    alt: 'Water rescue crew in safety vests navigating a flooded roadway by inflatable boat',
+    category: 'Swift-Water Rescue',
+    caption: 'Trained flood-rescue crews navigating inundated neighborhoods where specialized certification is mandatory.',
+    creditTitle: 'FEMA - 32076 - A water rescue team in a boat searching for people in Oklahoma',
+    author: 'Marvin Nauman / FEMA',
+    license: 'Public Domain',
+    sourceUrl:
+      'https://commons.wikimedia.org/wiki/File:FEMA_-_32076_-_A_water_rescue_team_in_a_boat_searching_for_people_in_Oklahoma.jpg',
+  },
+  {
+    src: ambulanceStagingImg,
+    alt: 'Staged emergency ambulances lined up ready for storm medical evacuation dispatch',
+    category: 'Ambulance / EMS',
+    caption: 'Emergency medical staging for critical patient extraction and hospital routing.',
+    creditTitle: 'FEMA - 31663 - Ambulances staged in Texas for Hurricane Dean',
+    author: 'Don Jacks / FEMA',
+    license: 'Public Domain',
+    sourceUrl:
+      'https://commons.wikimedia.org/wiki/File:FEMA_-_31663_-_Ambulances_staged_in_Texas_for_Hurricane_Dean.jpg',
+  },
+  {
+    src: policeUnitImg,
+    alt: 'Police patrol unit stationed beside a mobile disaster recovery operations tent',
+    category: 'Police & Public Safety',
+    caption: 'Law enforcement coordination at mobile disaster relief hubs for corridor safety and perimeter control.',
+    creditTitle: 'FEMA - 43567 - FPS car at Mobile Disaster Recovery Center',
+    author: 'Michael Rieger / FEMA',
+    license: 'Public Domain',
+    sourceUrl:
+      'https://commons.wikimedia.org/wiki/File:FEMA_-_43567_-_FPS_car_at_Mobile_Disaster_Recovery_Center.jpg',
+  },
+  {
+    src: controlRoomImg,
+    alt: 'Emergency operations center workstation desk equipped with radio transceivers and coastal hazard maps',
+    category: 'Control Center / EOC',
+    caption: 'Multi-agency emergency communications room coordinating incoming requests, responders, and escalation timers.',
+    creditTitle: 'Emergency Operations Center Tour (26033302505)',
+    author: 'Seattle City Council',
+    license: 'CC0 1.0 (Public Domain)',
+    sourceUrl:
+      'https://commons.wikimedia.org/wiki/File:Emergency_Operations_Center_Tour_(26033302505).jpg',
   },
 ];
 

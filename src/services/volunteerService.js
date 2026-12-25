@@ -14,7 +14,11 @@ export const volunteerService = {
     return data.data.assignment;
   },
   async listAvailableRequests(params = {}) {
-    const { data } = await api.get('/requests', { params: { status: 'verified', ...params } });
+    const { data } = await api.get('/requests', { params });
+    return data.data;
+  },
+  async acceptIncident(requestId, notes = '') {
+    const { data } = await api.post(`/requests/${requestId}/accept`, { notes });
     return data.data;
   },
   async listResources(params = {}) {
