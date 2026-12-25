@@ -28,6 +28,7 @@ export const ta = {
   nav: {
     home: 'முகப்பு',
     about: 'பற்றி',
+    features: 'அம்சங்கள்',
     howItWorks: 'செயல்பாடு',
     resources: 'வளங்கள்',
     contact: 'உதவி & தொடர்பு',

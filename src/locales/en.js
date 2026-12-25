@@ -28,10 +28,11 @@ export const en = {
   nav: {
     home: 'Home',
     about: 'About',
+    features: 'Features',
     howItWorks: 'How It Works',
     resources: 'Resources',
     contact: 'Help & Contact',
-    login: 'Sign In',
+    login: 'Login',
     register: 'Register',
     logout: 'Sign Out',
     dashboard: 'Dashboard',

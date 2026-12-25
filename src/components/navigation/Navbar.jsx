@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Menu,
   X,
@@ -15,12 +15,29 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { useNetwork } from '../../contexts/NetworkContext';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 
-export function Navbar() {
+export function Navbar({ transparentHero = false }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(() =>
+    typeof window !== 'undefined' ? window.scrollY > 24 : false
+  );
   const { user, logout } = useAuth();
   const { t } = useLanguage();
   const { isOnline, pendingCount, syncing, triggerSync } = useNetwork();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname, location.hash]);
 
   const dashboardPath =
     user?.role === 'admin'
@@ -35,52 +52,103 @@ export function Navbar() {
     navigate('/');
   };
 
+  const handleSectionLink = (e, hashId) => {
+    if (location.pathname === '/') {
+      e.preventDefault();
+      setOpen(false);
+      const target = document.getElementById(hashId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+        window.history.replaceState(null, '', `/#${hashId}`);
+      }
+    }
+  };
+
   const navLinks = [
-    { to: '/', label: t('nav.home') },
+    { to: '/', label: t('nav.home'), end: true },
     { to: '/about', label: t('nav.about') },
-    { to: '/how-it-works', label: t('nav.howItWorks') },
-    { to: '/resources', label: t('nav.resources') },
-    { to: '/contact', label: t('nav.contact') },
+    { to: '/#features', label: t('nav.features'), hash: 'features' },
+    { to: '/#how-it-works', label: t('nav.howItWorks'), hash: 'how-it-works' },
+    { to: dashboardPath, label: t('nav.dashboard') },
   ];
 
+  const isOverlayAtTop = transparentHero && !scrolled && !open;
+
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-sb-navy/95 text-white backdrop-blur-md">
-      <div className="flex w-full items-center justify-between px-2 py-3 sm:px-3">
-        <Link to="/" className="flex items-center gap-2.5 font-bold tracking-tight text-white">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sb-blue shadow-sm">
-            <Radio className="h-5 w-5 text-white" />
+    <header
+      className={`${
+        transparentHero ? 'fixed inset-x-0 top-0' : 'sticky top-0'
+      } z-50 transition-all duration-300 ${
+        isOverlayAtTop
+          ? 'border-b border-white/10 bg-gradient-to-b from-[#030712]/80 to-transparent text-white'
+          : 'border-b border-white/10 bg-[#040B18]/95 text-white shadow-[0_10px_35px_rgba(3,7,18,0.45)] backdrop-blur-xl'
+      }`}
+    >
+      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <Link
+          to="/"
+          className="group flex shrink-0 items-center gap-2.5 font-bold tracking-tight text-white"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-400/30 bg-gradient-to-br from-sb-blue to-sky-500 shadow-glow transition group-hover:scale-105">
+            <Radio className="h-4.5 w-4.5 text-white" />
           </span>
-          <span className="text-lg font-extrabold">{t('common.appName')}</span>
+          <span className="text-base font-extrabold tracking-tight sm:text-lg">
+            {t('common.appName')}
+          </span>
         </Link>
 
-        {/* Desktop Nav */}
+        {/* Desktop Primary Nav */}
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
-          {navLinks.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `rounded-lg px-3 py-2 text-sm font-medium transition ${
-                  isActive ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                }`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
+          {navLinks.map((item) => {
+            if (item.hash) {
+              const hashActive = location.pathname === '/' && location.hash === `#${item.hash}`;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={(e) => handleSectionLink(e, item.hash)}
+                  aria-current={hashActive ? 'location' : undefined}
+                  className={`whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-medium transition ${
+                    hashActive
+                      ? 'bg-white/15 text-white'
+                      : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            }
+
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-medium transition ${
+                    isActive
+                      ? 'bg-white/15 text-white shadow-inner'
+                      : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            );
+          })}
         </nav>
 
-        {/* Right Status & Auth */}
-        <div className="hidden items-center gap-3 lg:flex">
+        {/* Right Utility & Auth Cluster */}
+        <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
           <div
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
               isOnline
-                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
-                : 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
+                ? 'border-emerald-400/25 bg-emerald-500/15 text-emerald-300'
+                : 'border-amber-400/35 bg-amber-500/15 text-amber-300'
             }`}
           >
-            {isOnline ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-            {isOnline ? t('common.online') : t('common.offline')}
+            {isOnline ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
+            <span>{isOnline ? t('common.online') : t('common.offline')}</span>
           </div>
 
           {pendingCount > 0 && (
@@ -88,11 +156,13 @@ export function Navbar() {
               type="button"
               onClick={triggerSync}
               disabled={!isOnline || !user || syncing}
-              className="inline-flex items-center gap-1.5 rounded-full bg-sb-amber px-3 py-1 text-xs font-bold text-sb-navy transition hover:bg-amber-400 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-full bg-sb-amber px-2.5 py-1 text-[11px] font-bold text-sb-navy transition hover:bg-amber-400 disabled:opacity-60"
               title="Sync pending offline requests"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
-              {pendingCount} {t('common.syncPending')}
+              <RefreshCw className={`h-3 w-3 ${syncing ? 'animate-spin' : ''}`} />
+              <span>
+                {pendingCount} {t('common.syncPending')}
+              </span>
             </button>
           )}
 
@@ -102,37 +172,37 @@ export function Navbar() {
             <div className="flex items-center gap-2">
               <Link
                 to={dashboardPath}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-sb-blue px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-blue-500"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-sb-blue px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-500"
               >
-                <LayoutDashboard className="h-4 w-4" />
-                {t('nav.dashboard')}
+                <LayoutDashboard className="h-3.5 w-3.5" />
+                <span>{t('nav.dashboard')}</span>
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-sm font-medium text-slate-200 transition hover:bg-white/10"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-white/15"
               >
-                <LogOut className="h-4 w-4" />
-                {t('nav.logout')}
+                <LogOut className="h-3.5 w-3.5" />
+                <span>{t('nav.logout')}</span>
               </button>
             </div>
           ) : (
             <div className="flex items-center gap-2">
               <Link
                 to="/citizen/offline"
-                className="rounded-lg border border-amber-400/40 px-3 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-400/10"
+                className="whitespace-nowrap rounded-xl border border-sky-400/25 bg-sky-500/10 px-3 py-2 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/20"
               >
                 {t('nav.offlineQueue')}
               </Link>
               <Link
                 to="/login"
-                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-200 transition hover:bg-white/10"
+                className="whitespace-nowrap rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/15"
               >
                 {t('nav.login')}
               </Link>
               <Link
                 to="/register"
-                className="rounded-lg bg-sb-blue px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500"
+                className="whitespace-nowrap rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-sb-obsidian transition hover:bg-sky-100"
               >
                 {t('nav.register')}
               </Link>
@@ -140,68 +210,83 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile Controls */}
         <div className="flex items-center gap-2 lg:hidden">
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
-              isOnline ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/25 text-amber-300'
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+              isOnline ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
             }`}
           >
             {isOnline ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
-            {isOnline ? t('common.online') : t('common.offline')}
+            <span>{isOnline ? t('common.online') : t('common.offline')}</span>
           </span>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="rounded-lg p-2 text-slate-200 hover:bg-white/10"
+            aria-expanded={open}
+            aria-controls="mobile-nav-drawer"
+            className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-200 transition hover:bg-white/10"
             aria-label="Toggle navigation menu"
           >
-            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
       {open && (
-        <div className="border-t border-white/10 bg-sb-midnight px-4 py-4 lg:hidden">
-          <div className="flex flex-col gap-1">
+        <div
+          id="mobile-nav-drawer"
+          className="border-t border-white/10 bg-[#040B18]/95 px-4 py-4 backdrop-blur-xl lg:hidden"
+        >
+          <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
             {navLinks.map((item) => (
-              <NavLink
+              <Link
                 key={item.to}
                 to={item.to}
-                onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  `rounded-lg px-3 py-2.5 text-sm font-medium ${
-                    isActive ? 'bg-white/15 text-white' : 'text-slate-300'
-                  }`
-                }
+                onClick={(e) => {
+                  if (item.hash) {
+                    handleSectionLink(e, item.hash);
+                  } else {
+                    setOpen(false);
+                  }
+                }}
+                className="rounded-xl px-3 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/10 hover:text-white"
               >
                 {item.label}
-              </NavLink>
+              </Link>
             ))}
+            <Link
+              to="/resources"
+              onClick={() => setOpen(false)}
+              className="rounded-xl px-3 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/10"
+            >
+              {t('nav.resources')}
+            </Link>
             <Link
               to="/citizen/offline"
               onClick={() => setOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-sm font-medium text-amber-300"
+              className="rounded-xl px-3 py-2.5 text-sm font-medium text-sky-300 transition hover:bg-white/10"
             >
               {t('nav.offlineQueue')} ({pendingCount})
             </Link>
-          </div>
-          <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4">
+          </nav>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
             <LanguageSwitcher dark />
             {user ? (
               <div className="flex items-center gap-2">
                 <Link
                   to={dashboardPath}
                   onClick={() => setOpen(false)}
-                  className="rounded-lg bg-sb-blue px-3.5 py-2 text-sm font-semibold text-white"
+                  className="rounded-xl bg-sb-blue px-3.5 py-2 text-xs font-semibold text-white"
                 >
                   {t('nav.dashboard')}
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="rounded-lg border border-white/20 px-3 py-2 text-sm text-slate-200"
+                  className="rounded-xl border border-white/20 px-3 py-2 text-xs text-slate-200"
                 >
                   {t('nav.logout')}
                 </button>
@@ -211,14 +296,14 @@ export function Navbar() {
                 <Link
                   to="/login"
                   onClick={() => setOpen(false)}
-                  className="rounded-lg border border-white/20 px-3.5 py-2 text-sm text-white"
+                  className="rounded-xl border border-white/20 px-3.5 py-2 text-xs font-semibold text-white"
                 >
                   {t('nav.login')}
                 </Link>
                 <Link
                   to="/register"
                   onClick={() => setOpen(false)}
-                  className="rounded-lg bg-sb-blue px-3.5 py-2 text-sm font-semibold text-white"
+                  className="rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-sb-obsidian"
                 >
                   {t('nav.register')}
                 </Link>

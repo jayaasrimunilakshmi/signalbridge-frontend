@@ -1,6 +1,5 @@
 import React from 'react';
 import { Cloud, Cpu, Database, Lock, QrCode, Smartphone } from 'lucide-react';
-import { RevealSection } from '../../components/animations/MotionPrimitives';
 
 export default function About() {
   const stack = [
@@ -27,21 +26,21 @@ export default function About() {
   ];
 
   return (
-    <div className="w-full px-2 py-8 sm:px-4">
-      <RevealSection>
-        <span className="inline-block rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-sb-blue">
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+      <div className="rounded-3xl bg-[#040B18] p-8 text-white shadow-glass sm:p-10">
+        <span className="inline-block rounded-full border border-sky-400/30 bg-sky-500/15 px-3 py-1 text-xs font-bold text-sb-sky">
           ABOUT SIGNALBRIDGE
         </span>
-        <h1 className="mt-3 text-3xl font-extrabold text-sb-navy sm:text-4xl">
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
           Bridging the last mile when disaster disrupts communications.
         </h1>
-        <p className="mt-4 max-w-3xl text-base leading-relaxed text-sb-muted">
+        <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-300">
           SignalBridge was built to solve a critical real-world failure mode: during floods,
           cyclones, and grid blackouts, citizens in affected pockets lose mobile data while nearby
           zones still have intermittent connectivity. Instead of failing silently, SignalBridge
           empowers local physical QR relaying backed by secure cloud coordination.
         </p>
-      </RevealSection>
+      </div>
 
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {stack.map((block) => {

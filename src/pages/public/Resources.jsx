@@ -48,11 +48,14 @@ export default function Resources() {
   }, [category]);
 
   return (
-    <div className="w-full px-2 py-8 sm:px-4">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-3xl bg-[#040B18] p-8 text-white shadow-glass">
         <div>
-          <h1 className="text-3xl font-extrabold text-sb-navy">Resource Availability</h1>
-          <p className="mt-2 text-sm text-sb-muted">
+          <span className="inline-block rounded-full border border-sky-400/30 bg-sky-500/15 px-3 py-1 text-xs font-bold text-sb-sky">
+            LIVE INVENTORY & VOLUNTEER CAPACITY
+          </span>
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight">Resource Availability</h1>
+          <p className="mt-2 text-sm text-slate-300">
             Verified community food, drinking water, shelter, medical supplies, and active volunteer capacity.
           </p>
         </div>
@@ -60,7 +63,7 @@ export default function Resources() {
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-sb-text"
+          className="rounded-xl border border-white/20 bg-sb-navy px-3.5 py-2.5 text-sm font-medium text-white"
           aria-label="Filter resources by category"
         >
           <option value="">All Categories</option>

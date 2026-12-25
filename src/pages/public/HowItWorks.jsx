@@ -27,11 +27,18 @@ export default function HowItWorks() {
   ];
 
   return (
-    <div className="w-full px-2 py-8 sm:px-4">
-      <h1 className="text-3xl font-extrabold text-sb-navy sm:text-4xl">How SignalBridge Works</h1>
-      <p className="mt-3 text-base text-sb-muted">
-        End-to-end resilience combining offline IndexedDB queues, physical QR relay, and AWS cloud coordination.
-      </p>
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+      <div className="rounded-3xl bg-[#040B18] p-8 text-white shadow-glass sm:p-10">
+        <span className="inline-block rounded-full border border-sky-400/30 bg-sky-500/15 px-3 py-1 text-xs font-bold text-sb-sky">
+          TECHNICAL WORKFLOW
+        </span>
+        <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
+          How SignalBridge Works
+        </h1>
+        <p className="mt-3 max-w-3xl text-base text-slate-300">
+          End-to-end resilience combining offline IndexedDB queues, physical QR relay, and AWS cloud coordination.
+        </p>
+      </div>
 
       <div className="mt-10 space-y-6">
         {workflows.map((wf) => {

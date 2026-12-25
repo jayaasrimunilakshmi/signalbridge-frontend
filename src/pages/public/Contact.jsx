@@ -6,11 +6,18 @@ export default function Contact() {
   const { t } = useLanguage();
 
   return (
-    <div className="w-full px-2 py-8 sm:px-4">
-      <h1 className="text-3xl font-extrabold text-sb-navy sm:text-4xl">Help, Support & Offline Guide</h1>
-      <p className="mt-2 text-base text-sb-muted">
-        Essential instructions for using SignalBridge in low-connectivity or zero-network emergencies.
-      </p>
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+      <div className="rounded-3xl bg-[#040B18] p-8 text-white shadow-glass">
+        <span className="inline-block rounded-full border border-sky-400/30 bg-sky-500/15 px-3 py-1 text-xs font-bold text-sb-sky">
+          FIELD OPERATIONS GUIDE
+        </span>
+        <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
+          Help, Support & Offline Guide
+        </h1>
+        <p className="mt-2 max-w-3xl text-base text-slate-300">
+          Essential instructions for using SignalBridge in low-connectivity or zero-network emergencies.
+        </p>
+      </div>
 
       <div className="mt-6 flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-950">
         <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-rose-600" />

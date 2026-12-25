@@ -4,7 +4,7 @@ import { RefreshCw, Wifi, WifiOff } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNetwork } from '../../contexts/NetworkContext';
 
-export function OfflineBanner() {
+export function OfflineBanner({ className = '' }) {
   const { user } = useAuth();
   const { isOnline, pendingCount, syncing, triggerSync } = useNetwork();
 
@@ -17,7 +17,7 @@ export function OfflineBanner() {
       <div
         role="region"
         aria-label="Offline mode banner"
-        className="border-b border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950"
+        className={`border-b border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950 ${className}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-semibold">
@@ -50,7 +50,7 @@ export function OfflineBanner() {
     <div
       role="region"
       aria-label="Pending synchronization banner"
-      className="border-b border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sb-navy"
+      className={`border-b border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sb-navy ${className}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 font-semibold">
