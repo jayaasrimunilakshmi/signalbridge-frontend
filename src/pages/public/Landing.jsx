@@ -32,6 +32,10 @@ import { useAuth } from '../../contexts/AuthContext';
 import { syncService } from '../../services/syncService';
 
 const HeroNetwork3D = lazy(() => import('../../components/animations/HeroNetwork3D'));
+const InteractiveRelayDemo = lazy(() => import('../../components/landing/InteractiveRelayDemo'));
+const VerifiedArchitectureDiagram = lazy(() =>
+  import('../../components/landing/VerifiedArchitectureDiagram')
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -235,17 +239,6 @@ export default function Landing() {
     },
   ];
 
-  const awsServices = [
-    { name: 'Amazon S3', role: 'Presigned attachment storage', mode: 'Integrated (Local fallback if unconfigured)' },
-    { name: 'Amazon SES', role: 'Verification & reset emails', mode: 'Integrated (Dev outbox if unconfigured)' },
-    { name: 'Amazon Bedrock', role: 'Explainable AI triage', mode: 'Phase 4 + Rule-based fallback' },
-    { name: 'Amazon SNS & SQS', role: 'Alerts & reliable queues', mode: 'Phase 7–8 Architecture' },
-    { name: 'Amazon Cognito & API GW', role: 'Managed auth & edge API', mode: 'Phase 8 IaC Blueprint' },
-    { name: 'Lambda & DynamoDB', role: 'Event-driven serverless sync', mode: 'Phase 8 IaC Blueprint' },
-    { name: 'EventBridge & CloudWatch', role: 'Workflow events & telemetry', mode: 'Phase 8 IaC Blueprint' },
-    { name: 'Amazon Location Service', role: 'Geo proximity matching', mode: 'Phase 6–8 Optional Adapter' },
-  ];
-
   return (
     <div ref={rootRef}>
       {/* 2. Hero Header */}
@@ -435,6 +428,19 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Interactive SOS -> QR -> Multi-Hop Relay Simulator */}
+      <section className="py-12">
+        <div className="w-full px-2 sm:px-4">
+          <Suspense
+            fallback={
+              <div className="h-96 w-full animate-pulse rounded-3xl border border-slate-200 bg-white" />
+            }
+          >
+            <InteractiveRelayDemo />
+          </Suspense>
+        </div>
+      </section>
+
       {/* 3. Emergency Communication Introduction */}
       <section className="py-12">
         <div className="w-full px-2 sm:px-4">
@@ -606,17 +612,23 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* 9. AWS-Powered Architecture Showcase */}
+      {/* 9. Clickable Verified Architecture & Cloud Adapter Status */}
       <section className="bg-sb-midnight py-12 text-white">
-        <div className="w-full px-2 sm:px-4">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sb-sky">
-                <Cloud className="h-4 w-4" /> AWS Cloud & Resilient Fallbacks
-              </div>
-              <h2 className="mt-2 text-3xl font-extrabold">
-                Cloud-Native Architecture Built for Zero Single Point of Failure
-              </h2>
+        <div className="w-full space-y-6 px-2 sm:px-4">
+          <Suspense
+            fallback={
+              <div className="h-80 w-full animate-pulse rounded-3xl border border-white/10 bg-sb-navy" />
+            }
+          >
+            <VerifiedArchitectureDiagram />
+          </Suspense>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 px-5 py-4">
+            <div className="flex items-center gap-2 text-xs text-slate-300">
+              <Cloud className="h-4 w-4 text-sb-sky" />
+              <span>
+                Local verified fallbacks run with zero AWS credentials; S3, Bedrock, SES, and SNS activate automatically when configured.
+              </span>
             </div>
             <Link
               to="/about"
@@ -624,19 +636,6 @@ export default function Landing() {
             >
               <ShieldCheck className="h-4 w-4" /> View Security & Architecture Details →
             </Link>
-          </div>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {awsServices.map((svc) => (
-              <div
-                key={svc.name}
-                className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm"
-              >
-                <h3 className="text-sm font-bold text-sb-sky">{svc.name}</h3>
-                <p className="mt-1 text-xs text-slate-200">{svc.role}</p>
-                <p className="mt-2 text-[11px] font-medium text-slate-400">{svc.mode}</p>
-              </div>
-            ))}
           </div>
         </div>
       </section>
