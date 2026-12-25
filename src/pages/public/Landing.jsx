@@ -126,16 +126,16 @@ export default function Landing() {
 
   const scrollToScene = useCallback(
     (sceneIdx) => {
-      const clamped = Math.max(0, Math.min(4, sceneIdx));
+      const clamped = Math.max(0, Math.min(7, sceneIdx));
       if (!interactive3DEnabled || !storyRef.current) {
-        storyProgressRef.current = (clamped + 0.5) / 5;
+        storyProgressRef.current = (clamped + 0.5) / 8;
         setActiveScene(clamped);
         return;
       }
       const rect = storyRef.current.getBoundingClientRect();
       const topStart = rect.top + window.scrollY - 64;
       const scrollable = Math.max(1, storyRef.current.offsetHeight - window.innerHeight + 64);
-      const targetProgress = (clamped + 0.45) / 5;
+      const targetProgress = (clamped + 0.45) / 8;
       window.scrollTo({
         top: topStart + targetProgress * scrollable,
         behavior: 'smooth',
@@ -314,11 +314,11 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* 4. Scroll-Driven 5-Scene 3D Rescue Story */}
+      {/* 4. Scroll-Driven 8-Beat 3D Rescue Story */}
       <section
         ref={storyRef}
         className={`relative border-t border-white/10 bg-sb-midnight text-white ${
-          interactive3DEnabled ? 'h-[310vh]' : 'py-6'
+          interactive3DEnabled ? 'h-[380vh]' : 'py-6'
         }`}
       >
         <div
@@ -332,8 +332,8 @@ export default function Landing() {
             <div className="flex items-center gap-3">
               <span className="text-xs font-bold uppercase tracking-wider text-sb-sky">
                 {interactive3DEnabled
-                  ? 'Scroll-Driven 3D Story (Scenes 01–05)'
-                  : '5-Scene Rescue Storyboard (Static Accessible Mode)'}
+                  ? 'Scroll-Driven 3D Rescue Story (Scenes 01–08)'
+                  : '8-Step Rescue Storyboard (Static Accessible Mode)'}
               </span>
               {interactive3DEnabled && (
                 <div className="hidden h-1.5 w-32 overflow-hidden rounded-full bg-white/10 sm:block">
@@ -386,7 +386,7 @@ export default function Landing() {
             <span className="text-slate-400">
               {interactive3DEnabled
                 ? 'Scroll down to advance scenes • Works offline after first load'
-                : 'Tap scenes 01–05 to explore'}
+                : 'Tap scenes 01–08 to explore'}
             </span>
           </div>
         </div>
