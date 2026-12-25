@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
+  Bell,
   Menu,
   X,
   Wifi,
@@ -13,16 +14,22 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useNetwork } from '../../contexts/NetworkContext';
+import { useSocket } from '../../contexts/SocketContext';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 
 export function Navbar({ transparentHero = false }) {
   const [open, setOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [scrolled, setScrolled] = useState(() =>
     typeof window !== 'undefined' ? window.scrollY > 24 : false
   );
   const { user, logout } = useAuth();
   const { t } = useLanguage();
   const { isOnline, pendingCount, syncing, triggerSync } = useNetwork();
+  const socketCtx = useSocket();
+  const unreadCount = socketCtx?.unreadCount || 0;
+  const notifications = socketCtx?.notifications || [];
+  const browserPerm = socketCtx?.browserPerm || 'default';
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -174,6 +181,99 @@ export function Navbar({ transparentHero = false }) {
 
           <LanguageSwitcher dark />
 
+          {/* Notification Bell Popover (Online & Offline) */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setNotifOpen((v) => !v)}
+              aria-label="Toggle notification alerts"
+              aria-expanded={notifOpen}
+              className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-slate-200 transition hover:bg-white/15 hover:text-white"
+            >
+              <Bell className="h-4 w-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-sb-red px-1 text-[10px] font-bold text-white">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </button>
+
+            {notifOpen && (
+              <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-3 text-sb-text shadow-glass z-50">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <span className="text-xs font-extrabold text-sb-navy">
+                    Alerts ({unreadCount} unread)
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {browserPerm !== 'granted' && browserPerm !== 'unsupported' ? (
+                      <button
+                        type="button"
+                        onClick={() => socketCtx?.enableBrowserNotifications?.()}
+                        className="rounded-lg bg-sb-navy px-2 py-1 text-[10px] font-bold text-white"
+                      >
+                        Enable OS Alerts
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => socketCtx?.sendTestNotification?.()}
+                        className="rounded-lg bg-sb-blue px-2 py-1 text-[10px] font-bold text-white"
+                      >
+                        Test Alert
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-2 max-h-60 space-y-2 overflow-y-auto">
+                  {notifications.length === 0 ? (
+                    <p className="py-3 text-center text-xs text-sb-muted">
+                      No notifications yet. Click &ldquo;Test Alert&rdquo; above to test.
+                    </p>
+                  ) : (
+                    notifications.slice(0, 6).map((n) => (
+                      <div
+                        key={n.notificationId}
+                        className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[11px]"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-sb-navy">{n.title}</span>
+                          {!n.acknowledgedAt && (
+                            <button
+                              type="button"
+                              onClick={() => socketCtx?.acknowledgeNotification?.(n.notificationId)}
+                              className="shrink-0 rounded bg-sb-navy px-1.5 py-0.5 text-[10px] font-bold text-white"
+                            >
+                              Seen
+                            </button>
+                          )}
+                        </div>
+                        <p className="mt-0.5 text-sb-muted">{n.body}</p>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2 text-[11px]">
+                  <Link
+                    to="/citizen/offline"
+                    onClick={() => setNotifOpen(false)}
+                    className="font-bold text-sb-blue hover:underline"
+                  >
+                    Offline Inbox
+                  </Link>
+                  <Link
+                    to="/citizen/emergency-alerts"
+                    onClick={() => setNotifOpen(false)}
+                    className="font-bold text-sb-navy hover:underline"
+                  >
+                    Emergency Alerts
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+
           {user ? (
             <div className="flex items-center gap-2">
               <Link
@@ -280,6 +380,25 @@ export function Navbar({ transparentHero = false }) {
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
             <LanguageSwitcher dark />
+            <div className="flex items-center gap-2">
+              {browserPerm !== 'granted' && browserPerm !== 'unsupported' ? (
+                <button
+                  type="button"
+                  onClick={() => socketCtx?.enableBrowserNotifications?.()}
+                  className="inline-flex items-center gap-1 rounded-xl border border-amber-400/35 bg-amber-500/15 px-3 py-1.5 text-xs font-bold text-amber-200"
+                >
+                  <Bell className="h-3.5 w-3.5" /> Enable Alerts
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => socketCtx?.sendTestNotification?.()}
+                  className="inline-flex items-center gap-1 rounded-xl border border-sky-400/35 bg-sky-500/15 px-3 py-1.5 text-xs font-bold text-sky-200"
+                >
+                  <Bell className="h-3.5 w-3.5" /> Test Alert ({unreadCount})
+                </button>
+              )}
+            </div>
             {user ? (
               <div className="flex items-center gap-2">
                 <Link

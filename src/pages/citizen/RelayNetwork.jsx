@@ -26,8 +26,17 @@ export default function RelayNetwork() {
   const [selectedRequest, setSelectedRequest] = useState(null);
 
   const load = useCallback(async () => {
-    const data = await getRelayOverview();
-    setOverview(data);
+    try {
+      const data = await getRelayOverview();
+      setOverview(data);
+    } catch {
+      setOverview({
+        deviceAlias: 'SB-LOCAL',
+        stats: { locallyCreated: 0, relayed: 0, pendingSync: 0, synced: 0, totalHopsObserved: 0 },
+        requests: [],
+        relayLogs: [],
+      });
+    }
     await refreshPendingCount();
   }, [refreshPendingCount]);
 

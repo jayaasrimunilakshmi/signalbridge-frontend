@@ -4,9 +4,13 @@ import { extractStructuredVoiceRequest } from '../src/features/voice-assistant/v
 import { buildRelayEnvelope, validateRelayEnvelope } from '../src/offline/relayProtocol.js';
 import {
   OFFLINE_NOTIF_EVENT,
+  acknowledgeOfflineNotification,
+  listOfflineNotifications,
   recordOfflineNotification,
   showSystemNotification,
 } from '../src/offline/offlineNotificationStore.js';
+import { getOfflineDb } from '../src/offline/database.js';
+import { getDeviceRelayAlias } from '../src/offline/deviceIdentity.js';
 
 describe('Frontend Voice Parser & Store-and-Forward Relay Envelope Integrity', () => {
   it('extracts emergency category and location from English and Tamil transcripts', () => {
@@ -61,20 +65,32 @@ describe('Frontend Voice Parser & Store-and-Forward Relay Envelope Integrity', (
     );
   });
 
-  it('safely handles offline notification recording and system alert fallback without DOM/SW errors', async () => {
+  it('safely handles offline notification recording, acknowledgement, and DB fallback without deadlocks', async () => {
     assert.equal(OFFLINE_NOTIF_EVENT, 'sb:notifications-updated');
     const fired = await showSystemNotification('Test', 'Offline body');
     assert.equal(fired, false);
 
+    const db = await getOfflineDb();
+    assert.equal(db.__isFallbackStorage, true);
+    const alias = await getDeviceRelayAlias();
+    assert.ok(alias.startsWith('SB-'));
+
     const entry = await recordOfflineNotification({
       incidentId: '42f04627-20da-4246-a144-cdb00a5c1323',
       title: 'Offline Test Alert',
-      body: 'Saved locally in IndexedDB',
+      body: 'Saved locally in mirror & fallback DB',
       priority: 'high',
       fireOsNotification: false,
     });
     assert.equal(entry.title, 'Offline Test Alert');
     assert.equal(entry.isOfflineLocal, true);
     assert.ok(String(entry.notificationId).startsWith('local-'));
+
+    const all = await listOfflineNotifications();
+    assert.ok(all.some((n) => n.notificationId === entry.notificationId));
+
+    const acked = await acknowledgeOfflineNotification(entry.notificationId);
+    assert.ok(acked?.acknowledgedAt);
+    assert.equal(acked.deliveryStatus, 'acknowledged');
   });
 });

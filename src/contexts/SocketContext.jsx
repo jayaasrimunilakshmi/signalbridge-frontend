@@ -9,6 +9,7 @@ import {
   acknowledgeOfflineNotification,
   cacheServerNotifications,
   listOfflineNotifications,
+  recordOfflineNotification,
   showSystemNotification,
 } from '../offline/offlineNotificationStore';
 
@@ -107,11 +108,31 @@ export function SocketProvider({ children }) {
         'Live alerts now work both online and for offline D2D / local queue events.'
       );
       toast.success('Live & offline emergency alerts enabled.');
+    } else if (perm === 'denied') {
+      toast.warning(
+        'Browser notifications are blocked in site settings. In-app offline inbox and toast alerts remain active.'
+      );
     } else {
       toast.info('Browser notification permission was not granted.');
     }
     return perm;
   }, [toast]);
+
+  const sendTestNotification = useCallback(async () => {
+    const entry = await recordOfflineNotification({
+      notificationId: `local-test-${Date.now()}`,
+      title: isOnline ? 'SignalBridge Alert Test (Online)' : 'Offline Alert Test Active',
+      body: isOnline
+        ? 'Notification pipeline verified! Alerts also persist in IndexedDB/local storage during offline outages.'
+        : 'Offline mode alert verified! Saved in local storage & triggered without internet.',
+      priority: 'high',
+      deliveryState: isOnline ? 'SYNCED_TO_SERVER' : 'WAITING_FOR_CONNECTION',
+      fireOsNotification: browserPerm === 'granted',
+      url: '/citizen/offline',
+    });
+    toast.info(`${entry.title}: ${entry.body}`);
+    return entry;
+  }, [isOnline, browserPerm, toast]);
 
   useEffect(() => {
     loadLocalInbox();
@@ -188,6 +209,7 @@ export function SocketProvider({ children }) {
         refreshNotifications,
         acknowledgeNotification,
         enableBrowserNotifications,
+        sendTestNotification,
       }}
     >
       {children}

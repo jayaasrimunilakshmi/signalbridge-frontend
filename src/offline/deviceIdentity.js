@@ -1,4 +1,4 @@
-import { getOfflineDb } from './database';
+import { getOfflineDb } from './database.js';
 
 const DEVICE_KEY = 'relay_device_alias';
 
