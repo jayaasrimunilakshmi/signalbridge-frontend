@@ -65,7 +65,6 @@ export default function Analytics() {
         badge="Operational Reports"
         title="Inspect Live Category Breakdown, Urgency Load & Export Telemetry"
         purpose="Download JSON summaries for situation briefings and inspect live breakdowns by request category, severity, and completion count."
-        tamilSummary="இது எதற்கு: அனைத்து அவசர கோரிக்கைகளின் வகை, நிலை மற்றும் அறிக்கைகளை பதிவிறக்கம் செய்ய."
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

@@ -126,7 +126,7 @@ export default function CitizenDashboard() {
             className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 p-4 font-bold text-white transition hover:bg-white/20"
           >
             <Mic className="h-6 w-6 shrink-0 text-sb-success" />
-            <span className="text-sm">Voice SOS (EN / தமிழ்)</span>
+            <span className="text-sm">Voice SOS Assistant</span>
           </Link>
         </div>
       </div>
@@ -162,9 +162,6 @@ export default function CitizenDashboard() {
             which Police / Ambulance / Rescue / Volunteer team responded, and read safe shelter
             alerts. Move to higher ground and dial <strong>112 / 108 / 100</strong> for immediate
             life-threatening emergencies.
-          </p>
-          <p className="text-xs font-medium text-sb-blue">
-            இது எதற்கு: அவசர உதவியை உடனே கோரவும், உங்கள் கோரிக்கையை எந்த மீட்புக் குழு ஏற்றது என்பதை அறியவும் பயன்படுகிறது.
           </p>
         </div>
       </div>

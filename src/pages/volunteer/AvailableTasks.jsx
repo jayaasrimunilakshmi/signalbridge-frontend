@@ -58,7 +58,6 @@ export default function AvailableTasks() {
         badge="Verified Task Feed"
         title="Claim Incidents Matched Safely to Your Role & Training"
         purpose="Review open, verified emergency calls in your authorized scope and accept them with an atomic lock so two teams never collide on the same request."
-        tamilSummary="இது எதற்கு: உங்கள் தகுதி மற்றும் பயிற்சிக்கு ஏற்ப ஒதுக்கப்படும் அவசர பணிகளைத் தேர்ந்தெடுத்துப் பொறுப்பேற்க."
         highlights={['Safety-Trained Flood Gate', 'Atomic Lock (No Conflicts)', 'Zero PII Exposed Early']}
       />
       <div>

@@ -257,10 +257,9 @@ export default function VoiceAssistant() {
       <ModuleContextBanner
         photoKey="volunteersSupplies"
         badge="Voice Accessibility"
-        title="Speak in Tamil or English During Emergencies"
-        purpose="Designed for injured, elderly, or stressed citizens in low light: tap the microphone or type briefly in Tamil or English, and SignalBridge extracts category, urgency keywords, and location automatically."
-        tamilSummary="இது எதற்கு: தமிழ் அல்லது ஆங்கிலத்தில் பேசினாலே அவசர வகை மற்றும் இடத்தைத் தானாகப் பிரித்தெடுத்து உதவி கோரிக்கையாக மாற்றும்."
-        highlights={['Tamil (தமிழ்) & English Speech', 'Audio Voice Instructions', 'Works Offline Once Loaded']}
+        title="Speak During Emergencies for Fast Request Capture"
+        purpose="Designed for injured, elderly, or stressed citizens in low light: tap the microphone or type briefly, and SignalBridge extracts category, urgency keywords, and location automatically."
+        highlights={['Speech Recognition & Playback', 'Auto Category Extraction', 'Works Offline Once Loaded']}
       />
       <div className="rounded-2xl bg-sb-navy p-6 text-white shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">

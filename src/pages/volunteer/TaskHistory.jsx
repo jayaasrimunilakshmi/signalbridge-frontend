@@ -28,7 +28,6 @@ export default function TaskHistory() {
         badge="Mission Archive"
         title="Review Completed, Escalated & Closed Field History"
         purpose="Keep an accurate personal operational log of every completed relief assignment, date, and area served."
-        tamilSummary="இது எதற்கு: நீங்கள் இதுவரை முடித்த அல்லது பங்கேற்ற மீட்புப் பணிகளின் முழு வரலாற்றைப் பார்க்க."
       />
       <h1 className="text-2xl font-extrabold text-sb-navy">Volunteer Task History</h1>
 

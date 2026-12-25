@@ -78,9 +78,6 @@ export default function AdminDashboard() {
               Real-time multi-responder dispatch (Police, EMS, Rescue &amp; Volunteers), automatic
               escalation tracking, D2D relay telemetry, and AWS verification status.
             </p>
-            <p className="text-xs text-sky-200/95">
-              இது எதற்கு: அனைத்து அவசர கோரிக்கைகளையும் சரிபார்த்து, சரியான காவல் / ஆம்புலன்ஸ் / மீட்புக் குழுக்களை அனுப்பும் தலைமைக் கட்டுப்பாட்டு மையம்.
-            </p>
             <div className="flex flex-wrap gap-2 pt-1">
               <button
                 type="button"

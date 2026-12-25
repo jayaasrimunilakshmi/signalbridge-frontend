@@ -106,7 +106,6 @@ export default function RelayNetwork() {
         badge="Mesh & Shelter Relay"
         title="Move Trapped SOS Packets Out of Dead Zones"
         purpose="Use nearby Web Bluetooth GATT devices, local browser peer windows, or relief shelter Wi-Fi LAN Gateways to carry SHA-256 verified SOS packets toward an online uplink."
-        tamilSummary="இது எதற்கு: இணையம் இல்லாத பகுதியில் இருந்து அருகிலுள்ள சாதனம் அல்லது முகாம் நுழைவாயில் வழியாக அவசர செய்தியை வெளியே அனுப்ப."
         highlights={['Zero PII in Transit Packets', 'Explicit Peer ACK Receipts', 'Android BLE / Wi-Fi Direct Ready']}
       />
       <div className="grid gap-4 md:grid-cols-2">

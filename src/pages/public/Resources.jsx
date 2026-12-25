@@ -83,7 +83,6 @@ export default function Resources() {
           badge="Verified Relief Supplies"
           title="Find Drinking Water, Food, Medical Kits & Safe Shelters"
           purpose="See real-time stock quantities contributed by volunteers and verified by coordinators before traveling to a distribution point."
-          tamilSummary="இது எதற்கு: அருகிலுள்ள முகாம்கள் மற்றும் நிவாரண மையங்களில் குடிநீர், உணவு, மருந்து இருப்பதைத் தெரிந்துகொள்ள."
           highlights={['Coordinator Verified Stock', 'Available Offline Snapshot', 'Filter by Need Category']}
         />
       </div>

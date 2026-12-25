@@ -52,7 +52,6 @@ export default function ResourceIntelligence() {
         badge="Shortage Radar"
         title="Compare Open Citizen Requests Against Available Supplies"
         purpose="Spot ward-level shortages in water, medicine, food, or shelter beds early so teams can redirect stock before supplies run out."
-        tamilSummary="இது எதற்கு: எந்தப் பகுதியில் குடிநீர் அல்லது மருந்து பற்றாக்குறை ஏற்பட்டுள்ளது என்பதைக் கண்டறிந்து உடனே அனுப்ப."
       />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard label="Available Resources" value={summary.availableCount ?? 0} accentClass="text-sb-success" />

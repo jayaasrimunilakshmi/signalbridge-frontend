@@ -26,7 +26,6 @@ export default function Contact() {
           badge="Citizen Continuity Guide"
           title="Step-by-Step Instructions When Networks Collapse"
           purpose="Learn how to save requests offline, trigger peer D2D relays, and when to contact official emergency numbers 112, 108, and 1070."
-          tamilSummary="இது எதற்கு: இணையம் இல்லாத அவசர நிலையில் சிக்னல்பிரிட்ஜ் செயலியை எப்படிப் பயன்படுத்துவது என்பதை எளிதாகப் புரிந்துகொள்ள."
         />
       </div>
 

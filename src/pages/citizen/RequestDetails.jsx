@@ -54,7 +54,6 @@ export default function RequestDetails() {
         badge="Incident Timeline"
         title="Responder Acknowledgements & D2D Delivery Proof"
         purpose="Inspect full verification notes, assigned primary/backup teams, uploaded photos/documents, and every device relay hop for this emergency."
-        tamilSummary="இது எதற்கு: இந்த அவசர உதவியை ஏற்ற குழுவினர், இணைக்கப்பட்ட புகைப்படங்கள் மற்றும் சாதன ரிலே வரலாற்றைப் பார்க்க."
       />
       <Link
         to="/citizen/requests"

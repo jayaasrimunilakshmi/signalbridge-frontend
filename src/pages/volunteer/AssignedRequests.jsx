@@ -77,7 +77,6 @@ export default function AssignedRequests() {
         badge="Active Field Missions"
         title="Manage Accepted Emergencies from Dispatch to Confirmed Completion"
         purpose="Accept incoming tasks, mark assistance In Progress, request Backup if overwhelmed, flag Unable to Continue for immediate escalation, and confirm only once resolved."
-        tamilSummary="இது எதற்கு: நீங்கள் ஏற்ற பணிகளின் நிலையைப் புதுப்பிக்க, கூடுதல் உதவி கோர, அல்லது பணி முடிந்ததை உறுதிப்படுத்த."
         highlights={['Request Backup Anytime', 'Auto-Escalation Safety Net', 'Explicit Final Confirmation']}
       />
       <div>

@@ -79,7 +79,6 @@ export default function ResourceManagement() {
         badge="Relief Inventory Approval"
         title="Approve Volunteer Stock & Publish Official Supplies"
         purpose="Review community-contributed food, drinking water, shelters, and medical kits—and publish coordinator-managed relief supplies to the public catalog."
-        tamilSummary="இது எதற்கு: குடிநீர், உணவு, மருந்து மற்றும் தங்குமிடப் பொருட்களின் அளவைச் சரிபார்த்துப் பொதுமக்களுக்கு வெளியிட."
       />
       <h1 className="text-2xl font-extrabold text-sb-navy">Resource Management & Approval</h1>
 

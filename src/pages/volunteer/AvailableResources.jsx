@@ -75,7 +75,6 @@ export default function AvailableResources() {
         badge="Supply Contribution"
         title="Register Relief Water, Food, Medicine & Shelter Stock"
         purpose="Verified responders can log relief supplies available for distribution; once approved by a coordinator, citizens and dispatchers see stock counts in real time."
-        tamilSummary="இது எதற்கு: நீங்கள் அல்லது உங்கள் குழு வழங்கக்கூடிய உணவு, குடிநீர், மருந்து மற்றும் தங்குமிட விவரங்களைப் பதிவு செய்ய."
       />
       <div>
         <h1 className="text-2xl font-extrabold text-sb-navy">Resources & Supply Registration</h1>

@@ -112,8 +112,7 @@ export default function AiIntelligence() {
         photoKey="ambulanceStaging"
         badge="Human-in-the-Loop Triage"
         title="Explainable AI Priority Scoring & Duplicate Detection"
-        purpose="Uses Amazon Bedrock (or English/Tamil rule fallback) to suggest medical/rescue urgency and identify duplicate SOS reports—while coordinators always make final dispatch decisions."
-        tamilSummary="இது எதற்கு: தமிழ் மற்றும் ஆங்கில அவசர செய்திகளின் தீவிரத்தை AI உதவியுடன் மதிப்பிட."
+        purpose="Uses Amazon Bedrock (or rule-based fallback) to suggest medical/rescue urgency and identify duplicate SOS reports—while coordinators always make final dispatch decisions."
       />
       <div className="rounded-2xl bg-sb-navy p-6 text-white shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">

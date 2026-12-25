@@ -34,7 +34,6 @@ const ROLE_CONFIG = {
     titleKey: 'responder.policeTitle',
     badge: 'Police & Public Safety Dispatch',
     subtitle: 'Coordinate public-order emergencies, road closures, missing persons, and security escorts.',
-    tamilPurpose: 'இது எதற்கு: பாதுகாப்பு, சாலைத் தடை மற்றும் அவசர காவல் உதவிகளை உடனே ஏற்றுச் செயல்பட.',
     icon: Shield,
     accentBg: 'bg-[#071630]',
     photo: policeImg,
@@ -44,7 +43,6 @@ const ROLE_CONFIG = {
     titleKey: 'responder.ambulanceTitle',
     badge: 'Ambulance & EMS Medical Command',
     subtitle: 'Prioritize life-threatening trauma, triage incoming medical alerts, and confirm hospital handoff.',
-    tamilPurpose: 'இது எதற்கு: அவசர மருத்துவம், காயமடைந்தோர் மீட்பு மற்றும் மருத்துவமனைப் பரிமாற்றத்தை உடனே ஒருங்கிணைக்க.',
     icon: Siren,
     accentBg: 'bg-[#081A33]',
     photo: ambulanceImg,
@@ -54,7 +52,6 @@ const ROLE_CONFIG = {
     titleKey: 'responder.rescueTitle',
     badge: 'Disaster & Flood Rescue Operations',
     subtitle: 'Deploy swift-water rescue teams, boat evacuations, and hazard stabilization without losing incidents.',
-    tamilPurpose: 'இது எதற்கு: வெள்ளத்தில் சிக்கியவர்களைப் படகு மற்றும் சிறப்பு மீட்புக் குழு மூலம் பாதுகாப்பாக மீட்க.',
     icon: Waves,
     accentBg: 'bg-[#06182F]',
     photo: rescueImg,
@@ -236,7 +233,6 @@ export default function ResponderConsole({ roleType }) {
             </div>
             <h1 className="text-2xl font-extrabold sm:text-3xl">{t(config.titleKey)}</h1>
             <p className="text-sm text-slate-300">{config.subtitle}</p>
-            <p className="text-xs font-medium text-sky-200">{config.tamilPurpose}</p>
             <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-slate-300">
               {user?.department && (
                 <span className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1">

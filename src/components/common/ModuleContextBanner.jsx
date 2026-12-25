@@ -11,7 +11,6 @@ export function ModuleContextBanner({
   badge = 'Module Guide',
   title,
   purpose,
-  tamilSummary,
   highlights = [],
 }) {
   const photo = PHOTO_CATALOG[photoKey] || PHOTO_CATALOG.controlRoom;
@@ -44,10 +43,6 @@ export function ModuleContextBanner({
           </div>
 
           {purpose && <p className="text-xs leading-relaxed text-sb-text sm:text-sm">{purpose}</p>}
-
-          {tamilSummary && (
-            <p className="text-xs font-medium text-sb-blue leading-relaxed">{tamilSummary}</p>
-          )}
 
           {highlights.length > 0 && (
             <div className="mt-0.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-medium text-sb-muted">

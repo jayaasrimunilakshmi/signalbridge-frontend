@@ -130,9 +130,6 @@ export default function VolunteerDashboard() {
               {user?.trainingCertifications?.length > 0 &&
                 ` • Certifications: ${user.trainingCertifications.join(', ')}`}
             </p>
-            <p className="text-xs text-sky-200/95">
-              இது எதற்கு: உங்கள் பகுதிக்கு ஒதுக்கப்படும் அவசர உதவிகளைப் பெறவும், நிவாரணப் பொருட்களைப் பதிவு செய்யவும், ஆஃப்லைன் செய்திகளை ஒத்திசைக்கவும் உதவுகிறது.
-            </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="text-xs font-semibold text-slate-300">{t('volunteer.availability')}:</span>
               {['available', 'busy', 'offline'].map((status) => (

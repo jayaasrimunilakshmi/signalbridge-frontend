@@ -156,8 +156,7 @@ export default function ProfileSettings() {
         photoKey="volunteersSupplies"
         badge="Account & Safety Credentials"
         title="Manage Your Language, Training Skills & Active Device Sessions"
-        purpose="Keep your Tamil/English preference, duty service area, safety certifications, and logged-in devices up to date so alerts reach the right person."
-        tamilSummary="இது எதற்கு: உங்கள் மொழி, சேவை பகுதி, பயிற்சிச் சான்றுகள் மற்றும் கடவுச்சொல் பாதுகாப்பை நிர்வகிக்க."
+        purpose="Keep your language preference, duty service area, safety certifications, and logged-in devices up to date so alerts reach the right person."
       />
       <div>
         <h1 className="text-2xl font-extrabold text-sb-navy">{t('settings.title')}</h1>

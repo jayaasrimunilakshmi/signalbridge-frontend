@@ -270,7 +270,6 @@ export default function CreateRequest() {
         badge="Emergency Intake"
         title="Send One SOS — Automatic Multi-Channel Delivery"
         purpose="Submit your emergency once with category and landmark. Online, it notifies verified Police, Ambulance, Rescue, and Volunteers at once. Offline, it saves on your device for peer D2D relay and auto-sync."
-        tamilSummary="இது எதற்கு: அவசர உதவியை ஒருமுறை பதிவு செய்தால் இணையம் இல்லாதபோதும் சேமிக்கப்பட்டு அருகிலுள்ள மீட்புக் குழுக்களுக்கு அனுப்பப்படும்."
         highlights={['Works Offline & Online', 'Routes to Multiple Responders', 'Zero Lost Requests']}
       />
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card sm:p-8">

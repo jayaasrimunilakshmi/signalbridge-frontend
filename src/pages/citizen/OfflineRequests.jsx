@@ -67,7 +67,6 @@ export default function OfflineRequests() {
         badge="Offline Storage Vault"
         title="Durable 48-Hour Offline SOS Storage & Local Alerts"
         purpose="Even when cellular towers fail completely, every emergency request created on your phone stays encrypted-ready inside local browser storage and auto-syncs the moment connection returns."
-        tamilSummary="இது எதற்கு: நெட்வொர்க் இல்லாதபோது பதிவு செய்த கோரிக்கைகள் 48 மணி நேரம் பாதுகாப்பாக சேமிக்கப்பட்டு சிக்னல் வந்தவுடன் தானாக அனுப்பப்படும்."
         highlights={['Survives Browser Restart', 'Honest Delivery States', 'One-Tap D2D Forwarding']}
       />
       <div className="flex flex-wrap items-center justify-between gap-3">

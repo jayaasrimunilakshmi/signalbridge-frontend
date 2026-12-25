@@ -32,7 +32,6 @@ export default function ActivityLogs() {
         badge="Security & Accountability"
         title="Immutable Operational Audit Trail Across Every Action"
         purpose="Review every login, responder verification, atomic assignment, backup escalation, and emergency status change recorded securely with actor identity and timestamp."
-        tamilSummary="இது எதற்கு: கணினி மற்றும் மீட்புப் பணிகளில் நடந்த ஒவ்வொரு முக்கிய மாற்றத்தையும் காலவரிசைப்படி சரிபார்க்க."
       />
       <div>
         <h1 className="text-2xl font-extrabold text-sb-navy">User Management & Activity Logs</h1>

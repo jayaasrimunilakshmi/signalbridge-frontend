@@ -78,7 +78,6 @@ export default function RequestManagement() {
         badge="Emergency Verification"
         title="Verify Urgency, Spot Duplicates & Prepare Dispatch"
         purpose="Review incoming citizen and D2D SOS calls, run explainable AI triage checks, set confirmed urgency (Critical/High/Medium/Low), and approve requests for responder dispatch."
-        tamilSummary="இது எதற்கு: வரும் அவசர கோரிக்கைகளின் உண்மைத் தன்மையையும் அவசர நிலையையும் சரிபார்த்து அனுப்ப."
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

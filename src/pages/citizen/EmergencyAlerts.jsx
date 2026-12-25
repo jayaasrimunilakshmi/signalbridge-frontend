@@ -155,7 +155,6 @@ export default function EmergencyAlerts() {
         badge="Official Alerts & Shelters"
         title="Read Evacuation Advisories & Verified Safe Shelters"
         purpose="View real-time zone flood warnings, verified shelter stock, and cached emergency alerts—available even when mobile networks go down."
-        tamilSummary="இது எதற்கு: அரசு/ஒருங்கிணைப்பாளர் வெளியிடும் வெள்ள எச்சரிக்கைகள் மற்றும் பாதுகாப்பான முகாம்களின் விவரங்களை அறிய."
         highlights={['Offline Alert Snapshot Cache', 'Browser & Offline Notifications', 'Zone-Based Filtering']}
       />
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-card">

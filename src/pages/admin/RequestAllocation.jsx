@@ -63,7 +63,6 @@ export default function RequestAllocation() {
         badge="Direct Task Allocation"
         title="Assign Specific Field Units to Open Incidents"
         purpose="Manually assign Primary or Backup units directly to pending, verified, or escalated emergency requests with mission notes."
-        tamilSummary="இது எதற்கு: நேரடியாகப் பணிகளை முதன்மை அல்லது கூடுதல் மீட்புக் குழுக்களுக்குப் பிரித்து ஒதுக்க."
       />
       <div>
         <h1 className="text-2xl font-extrabold text-sb-navy">Multi-Responder Request Allocation</h1>

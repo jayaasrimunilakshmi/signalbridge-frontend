@@ -77,7 +77,6 @@ export default function MyRequests() {
         badge="Live Incident Tracker"
         title="Track Responder Acceptance, Movement & Resolution"
         purpose="Monitor every submitted request from Pending to Assigned, In Progress, and Confirmed Resolved—or safely cancel/edit requests if needed."
-        tamilSummary="இது எதற்கு: உங்கள் உதவி கோரிக்கையை எந்த மீட்புக் குழு ஏற்றது, உதவி வருகிறதா என்பதை உடனுக்குடன் அறியலாம்."
         highlights={['Live Assignment Updates', 'Edit Pending Requests', 'Safe Cancellation Confirm']}
       />
       <div className="flex flex-wrap items-center justify-between gap-3">

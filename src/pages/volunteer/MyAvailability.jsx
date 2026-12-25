@@ -34,7 +34,6 @@ export default function MyAvailability() {
         badge="Duty Readiness"
         title="Keep Your On-Duty Status & Service Area Accurate"
         purpose="Set your current availability to Available, Busy, or Offline so coordinators and dispatch engines only alert active responders who can safely respond."
-        tamilSummary="இது எதற்கு: நீங்கள் உதவிக்குத் தயாராக உள்ளீர்களா (Available / Busy / Offline) என்பதை ஒருங்கிணைப்பாளருக்குத் தெரிவிக்க."
       />
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
         <h1 className="flex items-center gap-2 text-2xl font-extrabold text-sb-navy">

@@ -47,7 +47,6 @@ export default function CitizenManagement() {
         badge="Community Directory"
         title="Monitor Citizen Account Access & Integrity"
         purpose="Inspect registered citizen accounts and apply temporary suspension controls only if misuse or spam compromises emergency coordination."
-        tamilSummary="இது எதற்கு: பதிவு செய்யப்பட்ட குடிமக்கள் கணக்குகளைப் பார்வையிட்டு பாதுகாப்புக் கட்டுப்பாடுகளை நிர்வகிக்க."
       />
       <div>
         <h1 className="text-2xl font-extrabold text-sb-navy">Citizen Account Management</h1>
