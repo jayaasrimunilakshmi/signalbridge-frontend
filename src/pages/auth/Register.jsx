@@ -80,6 +80,7 @@ export default function Register() {
     const devToken = successData?.emailDelivery?.devVerificationToken;
     const isAutoVerified = Boolean(registeredUser.isEmailVerified);
     const isDelivered = successData?.emailDelivery?.delivered !== false;
+    const deliveryError = successData?.emailDelivery?.error || '';
     const isPreviewOnly = Boolean(successData?.emailDelivery?.previewOnly);
     const isResponder = ['volunteer', 'police', 'ambulance', 'rescue'].includes(registeredUser.role);
 
@@ -99,14 +100,15 @@ export default function Register() {
               ? `We sent a verification link to ${registeredUser.email}. Open your inbox (or spam folder) and verify your email before signing in.`
               : isPreviewOnly && devToken
               ? 'Your account has been created. Use the local development verification button below before signing in.'
-              : 'Your account has been saved in the database, but the verification email could not be sent right now because server email delivery (SMTP/SES) is not configured yet.'}
+              : deliveryError ||
+                'Your account has been saved in the database, but the verification email could not be sent right now.'}
           </p>
 
           {!isAutoVerified && !isDelivered && (
             <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
-              <p className="font-semibold">Action required to activate your account:</p>
+              <p className="font-semibold">Your registration is safely saved — activate when email delivery is ready:</p>
               <p className="mt-1">
-                Once SMTP/SES email delivery is configured (or demo auto-verify is enabled) on the backend, you can request a verification link using the button below without re-registering.
+                Once an HTTPS email provider (Brevo / Resend / Amazon SES) or demo auto-verify is active on the backend, click Resend Verification Email below without re-registering.
               </p>
             </div>
           )}

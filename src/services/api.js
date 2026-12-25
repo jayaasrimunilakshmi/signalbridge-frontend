@@ -4,7 +4,7 @@ import { API_BASE_URL } from '../config/apiConfig';
 const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
-  timeout: 30000,
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -90,6 +90,16 @@ api.interceptors.response.use(
       } catch {
         // Fall through to reject original error
       }
+    }
+
+    if (!error?.response && typeof console !== 'undefined') {
+      console.warn('[SignalBridge API] Network/Timeout failure:', {
+        method: originalConfig?.method?.toUpperCase() || 'UNKNOWN',
+        url: originalConfig?.url || '',
+        baseURL: originalConfig?.baseURL || API_BASE_URL,
+        code: error?.code || 'ERR_NETWORK',
+        message: error?.message || 'Network Error',
+      });
     }
 
     if (status === 401 && ['SESSION_EXPIRED', 'SESSION_REVOKED', 'INVALID_TOKEN'].includes(code)) {

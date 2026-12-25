@@ -86,9 +86,9 @@ export function extractApiErrorMessage(err, fallback = 'Request could not be com
     return 'You appear to be offline. Reconnect to the internet or use the Offline Queue.';
   }
 
-  if (err.code === 'ECONNABORTED') {
-    return 'The backend server is waking up or timed out. Please wait a few seconds and try again.';
+  if (err.code === 'ECONNABORTED' || /timeout/i.test(String(err.message || ''))) {
+    return `The backend server (${API_ORIGIN || 'SignalBridge API'}) took too long to respond while waking up or processing. Please wait a few seconds and try again.`;
   }
 
-  return 'Unable to connect to the SignalBridge backend server. Check your internet connection or try again shortly.';
+  return `Unable to reach the SignalBridge backend server (${API_ORIGIN || 'API'}). The server may be waking up from sleep or temporarily unreachable — please try again in a few seconds.`;
 }
