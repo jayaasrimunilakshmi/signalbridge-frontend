@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
@@ -54,7 +54,6 @@ export default function InteractiveRelayDemo() {
   const [description, setDescription] = useState(PRESETS[0].description);
   const [location, setLocation] = useState(PRESETS[0].approximateLocation);
   const [hopIndex, setHopIndex] = useState(0);
-  const [checksum, setChecksum] = useState('computing...');
   const [baseTimestamp] = useState(() => new Date().toISOString());
 
   const activeHops = useMemo(() => {
@@ -88,15 +87,9 @@ export default function InteractiveRelayDemo() {
     };
   }, [category, description, location, baseTimestamp, activeHops, hopIndex]);
 
-  useEffect(() => {
-    let active = true;
+  const checksum = useMemo(() => {
     const canonical = `${simEnvelope.v}|${simEnvelope.incidentId}|${simEnvelope.category}|${simEnvelope.description}|${simEnvelope.approximateLocation}|${simEnvelope.createdAt}`;
-    sha256Hex(canonical).then((hex) => {
-      if (active) setChecksum(hex.slice(0, 24));
-    });
-    return () => {
-      active = false;
-    };
+    return sha256Hex(canonical).slice(0, 24);
   }, [simEnvelope]);
 
   const matchedResponders = useMemo(() => {
