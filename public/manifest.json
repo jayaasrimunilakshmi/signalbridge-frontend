@@ -1,7 +1,7 @@
 {
   "name": "SignalBridge Emergency Coordination",
   "short_name": "SignalBridge",
-  "description": "When Networks Fail, Connections Must Continue. Offline-first emergency request & QR transfer platform.",
+  "description": "When Networks Fail, Connections Must Continue. Offline-first store-and-forward D2D relay and multi-responder coordination platform.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#101D35",

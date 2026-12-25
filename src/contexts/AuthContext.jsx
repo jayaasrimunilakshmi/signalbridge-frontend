@@ -13,7 +13,7 @@ export function AuthProvider({ children }) {
   const refreshSession = useCallback(async () => {
     try {
       await authService.initCsrf();
-      const res = await authService.getMe();
+      const res = await authService.getSession();
       const loadedUser = res?.data?.user || null;
       setUser(loadedUser);
       if (loadedUser?.preferredLanguage) {

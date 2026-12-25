@@ -36,6 +36,10 @@ export const authService = {
     const { data } = await api.get('/auth/me');
     return data;
   },
+  async getSession() {
+    const { data } = await api.get('/auth/session');
+    return data;
+  },
   async updateProfile(payload) {
     const { data } = await api.patch('/users/profile', payload);
     return data;
