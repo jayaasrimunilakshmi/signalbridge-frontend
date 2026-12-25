@@ -31,6 +31,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { syncService } from '../../services/syncService';
 
+const HeroFloating3D = lazy(() => import('../../components/landing/HeroFloating3D'));
 const HeroNetwork3D = lazy(() => import('../../components/animations/HeroNetwork3D'));
 const InteractiveRelayDemo = lazy(() => import('../../components/landing/InteractiveRelayDemo'));
 const VerifiedArchitectureDiagram = lazy(() =>
@@ -249,15 +250,15 @@ export default function Landing() {
     <div ref={rootRef}>
       {/* 2. Hero Header */}
       <section className="relative overflow-hidden bg-sb-midnight text-white hero-grid-bg">
-        <div className="w-full px-2 py-8 sm:px-4 lg:py-12">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-3xl">
+        <div className="w-full px-2 py-8 sm:px-4 lg:py-10">
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3.5 py-1.5 text-xs font-semibold text-sb-sky">
                 <Radio className="h-3.5 w-3.5" />
                 SignalBridge 2.0 • Offline-First Emergency Ecosystem
               </div>
 
-              <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+              <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-[3.25rem] xl:text-6xl">
                 <span className="block text-white">WHEN NETWORKS FAIL,</span>
                 <span className="block gradient-text-cyan">HUMANITY CONNECTS.</span>
               </h1>
@@ -266,48 +267,68 @@ export default function Landing() {
                 An intelligent, offline-first emergency communication network connecting people,
                 volunteers and resources when every second matters.
               </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-2.5">
+                <Link
+                  to="/citizen/create"
+                  className="inline-flex items-center gap-2 rounded-xl bg-sb-blue px-5 py-3 text-sm font-bold text-white shadow-glow transition hover:bg-blue-500"
+                >
+                  Request Assistance
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  to="/register?role=volunteer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
+                >
+                  <HeartHandshake className="h-4 w-4 text-sb-amber" />
+                  Become a Volunteer
+                </Link>
+                <Link
+                  to="/citizen/offline"
+                  className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-4 py-3 text-sm font-semibold text-sb-sky transition hover:bg-cyan-500/25"
+                >
+                  <WifiOff className="h-4 w-4" />
+                  Offline Queue
+                </Link>
+                {!user && (
+                  <>
+                    <Link
+                      to="/login"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                    >
+                      <LogIn className="h-4 w-4" />
+                      Sign In
+                    </Link>
+                    <Link
+                      to="/register"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-sb-amber px-4 py-3 text-sm font-bold text-sb-navy transition hover:bg-amber-400"
+                    >
+                      <UserPlus className="h-4 w-4" />
+                      Register
+                    </Link>
+                  </>
+                )}
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Link
-                to="/citizen/create"
-                className="inline-flex items-center gap-2 rounded-xl bg-sb-blue px-5 py-3 text-sm font-bold text-white shadow-glow transition hover:bg-blue-500"
+            <div className="lg:col-span-5">
+              <Suspense
+                fallback={
+                  <div className="h-[348px] w-full animate-pulse rounded-2xl border border-cyan-400/20 bg-slate-900/70" />
+                }
               >
-                Request Assistance
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/register?role=volunteer"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
-              >
-                <HeartHandshake className="h-4 w-4 text-sb-amber" />
-                Become a Volunteer
-              </Link>
-              <Link
-                to="/citizen/offline"
-                className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-4 py-3 text-sm font-semibold text-sb-sky transition hover:bg-cyan-500/25"
-              >
-                <WifiOff className="h-4 w-4" />
-                Offline Queue
-              </Link>
-              {!user && (
-                <>
-                  <Link
-                    to="/login"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
-                  >
-                    <LogIn className="h-4 w-4" />
-                    Sign In
-                  </Link>
-                  <Link
-                    to="/register"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-sb-amber px-4 py-3 text-sm font-bold text-sb-navy transition hover:bg-amber-400"
-                  >
-                    <UserPlus className="h-4 w-4" />
-                    Register
-                  </Link>
-                </>
-              )}
+                <HeroFloating3D
+                  onJumpToStory={() => {
+                    if (!interactive3DEnabled && storyRef.current) {
+                      storyRef.current.scrollIntoView({
+                        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                      });
+                    } else {
+                      scrollToScene(0);
+                    }
+                  }}
+                />
+              </Suspense>
             </div>
           </div>
         </div>
