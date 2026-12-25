@@ -115,34 +115,83 @@ export function startPeerBroadcastMesh({ onPacketRelayed, onPacketReceived } = {
   };
 }
 
-export async function broadcastPendingToLocalPeers(request) {
+export async function broadcastPendingToLocalPeers(request, waitMs = 900) {
   if (typeof BroadcastChannel === 'undefined') {
-    return { sent: false, reason: 'BroadcastChannel unsupported in this environment.' };
+    return {
+      sent: false,
+      delivered: false,
+      relayed: false,
+      acks: 0,
+      channel: 'broadcast',
+      reason: 'BroadcastChannel unsupported in this browser environment.',
+    };
   }
   const myAlias = await getDeviceRelayAlias();
   const envelope = buildRelayEnvelope(request, 'broadcast');
   const ch = new BroadcastChannel(CHANNEL_NAME);
+  const ackAliases = new Set();
+
+  const waitPromise = new Promise((resolve) => {
+    const onMsg = (ev) => {
+      const m = ev?.data;
+      if (
+        m?.type === 'SB_RELAY_ACK' &&
+        m.requestId === envelope.id &&
+        m.checksum === envelope.checksum &&
+        m.receiverAlias &&
+        m.receiverAlias !== myAlias
+      ) {
+        ackAliases.add(m.receiverAlias);
+      }
+    };
+    ch.addEventListener('message', onMsg);
+    setTimeout(() => {
+      ch.removeEventListener('message', onMsg);
+      try {
+        ch.close();
+      } catch {
+        // ignore close error
+      }
+      resolve(ackAliases.size);
+    }, waitMs);
+  });
+
   ch.postMessage({
     type: 'SB_RELAY_PACKET',
     senderAlias: myAlias,
     envelope,
   });
-  setTimeout(() => ch.close(), 1200);
-  return { sent: true, envelope };
+
+  const acks = await waitPromise;
+  const relayed = acks > 0;
+  return {
+    sent: true,
+    delivered: relayed,
+    relayed,
+    acks,
+    channel: CHANNEL_NAME,
+    envelope,
+    reason: relayed
+      ? `Confirmed ACK from ${acks} peer SignalBridge context(s).`
+      : 'No other SignalBridge tab/window responded with an ACK. Packet stays queued locally in IndexedDB.',
+  };
 }
 
 /**
  * Attempts transfer to a Shelter / Relief Center LAN Gateway endpoint when reachable.
  * Requires real HTTP 200 ACK from gateway host; never fakes delivery.
  */
-export async function relayToLocalShelterGateway(request, gatewayBaseUrl) {
-  if (!gatewayBaseUrl) {
-    return { delivered: false, reason: 'No local shelter gateway URL configured.' };
+export async function relayToLocalShelterGateway(request, gatewayUrlOrBase) {
+  if (!gatewayUrlOrBase) {
+    return { delivered: false, relayed: false, reason: 'No local shelter gateway URL configured.' };
   }
-  const cleanBase = String(gatewayBaseUrl).trim().replace(/\/$/, '');
+  const cleanBase = String(gatewayUrlOrBase).trim().replace(/\/$/, '');
+  const endpoint = cleanBase.endsWith('/api/relay/gateway')
+    ? cleanBase
+    : `${cleanBase}/api/relay/gateway`;
   const envelope = buildRelayEnvelope(request, 'shelter_gateway');
   try {
-    const resp = await fetch(`${cleanBase}/api/relay/gateway`, {
+    const resp = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
@@ -150,20 +199,31 @@ export async function relayToLocalShelterGateway(request, gatewayBaseUrl) {
       signal: AbortSignal.timeout(4500),
     });
     if (!resp.ok) {
-      return { delivered: false, reason: `Gateway returned HTTP ${resp.status}.` };
+      return {
+        delivered: false,
+        relayed: false,
+        gatewayUrl: endpoint,
+        reason: `Gateway returned HTTP ${resp.status}.`,
+      };
     }
     const json = await resp.json();
     const resStatus = json?.data?.result?.status;
     const acked = resStatus === 'synced' || resStatus === 'duplicate';
     return {
       delivered: acked,
+      relayed: acked,
+      gatewayUrl: endpoint,
       status: resStatus,
       channel: 'shelter_gateway',
-      reason: acked ? 'Shelter gateway confirmed receipt.' : json?.message || 'Gateway did not confirm receipt.',
+      reason: acked
+        ? 'Shelter gateway confirmed receipt.'
+        : json?.message || 'Gateway did not confirm receipt.',
     };
   } catch (err) {
     return {
       delivered: false,
+      relayed: false,
+      gatewayUrl: endpoint,
       channel: 'shelter_gateway',
       reason: err?.message || 'Shelter gateway unreachable.',
     };

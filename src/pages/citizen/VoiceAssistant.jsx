@@ -21,7 +21,7 @@ import { DeviceRelayPanel } from '../../components/relay/DeviceRelayPanel';
 export default function VoiceAssistant() {
   const { user } = useAuth();
   const { language, setLanguage, t } = useLanguage();
-  const { isOnline, refreshPendingCount } = useNetwork();
+  const { isOnline, refreshPendingCount, notifyOfflineSaved } = useNetwork();
 
   const [voiceLang, setVoiceLang] = useState(language === 'ta' ? 'ta-IN' : 'en-IN');
   const [listening, setListening] = useState(false);
@@ -188,6 +188,7 @@ export default function VoiceAssistant() {
           ...(coords ? { coordinates: coords } : {}),
         });
         await refreshPendingCount();
+        await notifyOfflineSaved(saved);
       } else {
         saved = await requestService.create({
           category,

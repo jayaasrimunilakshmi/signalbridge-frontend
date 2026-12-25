@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { getOfflineDb } from '../offline/database';
 import { getPendingSyncCount, markRequestRelayedOnDevice } from '../offline/requestQueue';
 import { syncPendingOfflineRequests } from '../offline/syncEngine';
 import { checkBleCapability, sendPacketOverWebBluetooth } from '../offline/bleTransport';
@@ -9,11 +10,20 @@ import {
 } from '../offline/localRelayEngine';
 import { buildRelayEnvelope } from '../offline/relayProtocol';
 import { getDeviceRelayAlias } from '../offline/deviceIdentity';
+import { recordOfflineNotification } from '../offline/offlineNotificationStore';
 import { syncService } from '../services/syncService';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 
 const NetworkContext = createContext(null);
+
+async function resolveRequestRecord(requestOrId) {
+  if (requestOrId && typeof requestOrId === 'object' && requestOrId.requestId) {
+    return requestOrId;
+  }
+  const db = await getOfflineDb();
+  return db.get('requests', String(requestOrId || ''));
+}
 
 export function NetworkProvider({ children }) {
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
@@ -68,8 +78,25 @@ export function NetworkProvider({ children }) {
     }
   }, [user, syncing, refreshPendingCount, toast]);
 
+  const notifyOfflineSaved = useCallback(async (record) => {
+    if (!record?.requestId) return null;
+    return recordOfflineNotification({
+      notificationId: `local-sos-${record.requestId}`,
+      incidentId: record.requestId,
+      title: 'Offline SOS Saved Locally',
+      body: `${String(record.category || 'emergency').toUpperCase()} near ${record.approximateLocation || 'zone'} saved in IndexedDB (${record.deliveryState || 'WAITING_FOR_CONNECTION'}).`,
+      priority: record.priority || 'high',
+      deliveryState: record.deliveryState || 'WAITING_FOR_CONNECTION',
+      url: '/citizen/offline',
+    });
+  }, []);
+
   const relayViaBle = useCallback(
-    async (requestRecord) => {
+    async (requestOrId) => {
+      const requestRecord = await resolveRequestRecord(requestOrId);
+      if (!requestRecord) {
+        return { delivered: false, relayed: false, reason: 'Offline request record not found.' };
+      }
       const envelope = buildRelayEnvelope(requestRecord, 'ble_gatt');
       const result = await sendPacketOverWebBluetooth(envelope);
       if (result.delivered) {
@@ -78,6 +105,15 @@ export function NetworkProvider({ children }) {
           channel: 'ble_gatt',
         });
         await refreshPendingCount();
+        await recordOfflineNotification({
+          notificationId: `local-ble-${requestRecord.requestId}`,
+          incidentId: requestRecord.requestId,
+          title: 'BLE Relay ACK Confirmed',
+          body: `Forwarded ${requestRecord.category} SOS to peer "${result.peerName}" via Web Bluetooth GATT.`,
+          priority: 'high',
+          deliveryState: 'RELAYED_TO_DEVICE',
+          url: '/citizen/relay-network',
+        });
         toast.success(`BLE peer (${result.peerName}) confirmed receipt.`);
       } else {
         toast.warning(result.reason || 'BLE peer transfer did not complete.');
@@ -87,12 +123,39 @@ export function NetworkProvider({ children }) {
     [refreshPendingCount, toast]
   );
 
-  const relayViaLocalBroadcast = useCallback(async (requestRecord) => {
-    return broadcastPendingToLocalPeers(requestRecord);
-  }, []);
+  const relayViaLocalBroadcast = useCallback(
+    async (requestOrId) => {
+      const requestRecord = await resolveRequestRecord(requestOrId);
+      if (!requestRecord) {
+        return { delivered: false, relayed: false, acks: 0, reason: 'Offline request record not found.' };
+      }
+      const res = await broadcastPendingToLocalPeers(requestRecord);
+      await refreshPendingCount();
+      if (res.relayed) {
+        await recordOfflineNotification({
+          notificationId: `local-bc-${requestRecord.requestId}`,
+          incidentId: requestRecord.requestId,
+          title: 'D2D Peer Relay Confirmed',
+          body: `Relayed ${requestRecord.category} SOS to ${res.acks} local SignalBridge peer context(s).`,
+          priority: 'medium',
+          deliveryState: 'RELAYED_TO_DEVICE',
+          url: '/citizen/relay-network',
+        });
+        toast.success(`Peer ACK confirmed (${res.acks} window(s)).`);
+      } else {
+        toast.warning(res.reason || 'No peer browser window responded with an ACK.');
+      }
+      return res;
+    },
+    [refreshPendingCount, toast]
+  );
 
   const relayViaShelterGateway = useCallback(
-    async (requestRecord, gatewayUrl) => {
+    async (requestOrId, gatewayUrl) => {
+      const requestRecord = await resolveRequestRecord(requestOrId);
+      if (!requestRecord) {
+        return { delivered: false, relayed: false, reason: 'Offline request record not found.' };
+      }
       const result = await relayToLocalShelterGateway(requestRecord, gatewayUrl);
       if (result.delivered) {
         await markRequestRelayedOnDevice(requestRecord.requestId, {
@@ -100,6 +163,15 @@ export function NetworkProvider({ children }) {
           channel: 'shelter_gateway',
         });
         await refreshPendingCount();
+        await recordOfflineNotification({
+          notificationId: `local-gw-${requestRecord.requestId}`,
+          incidentId: requestRecord.requestId,
+          title: 'Shelter Gateway Confirmed Receipt',
+          body: `Uploaded ${requestRecord.category} SOS to Shelter Gateway (${result.gatewayUrl}).`,
+          priority: 'high',
+          deliveryState: 'RELAYED_TO_DEVICE',
+          url: '/citizen/relay-network',
+        });
         toast.success('Shelter gateway confirmed relay receipt.');
       } else {
         toast.warning(result.reason);
@@ -116,10 +188,19 @@ export function NetworkProvider({ children }) {
 
   useEffect(() => {
     const stopMesh = startPeerBroadcastMesh({
-      onPacketReceived: ({ status }) => {
+      onPacketReceived: ({ requestId, from, status }) => {
         if (status === 'imported') {
           refreshPendingCount();
-          toast.info('Received store-and-forward SOS packet from local peer tab.');
+          recordOfflineNotification({
+            notificationId: `local-rx-${requestId}`,
+            incidentId: requestId,
+            title: 'Incoming D2D SOS Packet Received Offline',
+            body: `Peer ${from} forwarded an offline emergency packet. Stored locally for carry/sync.`,
+            priority: 'critical',
+            deliveryState: 'RELAYED_TO_DEVICE',
+            url: '/citizen/relay-network',
+          });
+          toast.info('Received store-and-forward SOS packet from local peer.');
         }
       },
       onPacketRelayed: () => {
@@ -157,6 +238,14 @@ export function NetworkProvider({ children }) {
     const onOffline = () => {
       setIsOnline(false);
       autoSyncedSignatureRef.current = '';
+      recordOfflineNotification({
+        notificationId: `local-net-offline-${Date.now()}`,
+        title: 'Offline Mode Active',
+        body: 'Network disconnected. Emergency requests now save locally in IndexedDB for D2D relay & auto-sync.',
+        priority: 'high',
+        deliveryState: 'WAITING_FOR_CONNECTION',
+        url: '/citizen/offline',
+      });
       toast.warning('Connection offline. Incidents save locally in IndexedDB for automatic relay or sync.');
     };
 
@@ -187,6 +276,7 @@ export function NetworkProvider({ children }) {
         bleCapability,
         refreshPendingCount,
         triggerSync,
+        notifyOfflineSaved,
         relayViaBle,
         relayViaLocalBroadcast,
         relayViaShelterGateway,

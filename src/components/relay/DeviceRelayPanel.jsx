@@ -56,8 +56,8 @@ export function DeviceRelayPanel({ request, onRelayed }) {
     setBusyAction('broadcast');
     setStatusFeedback(null);
     try {
-      const res = await relayViaLocalBroadcast(request.requestId);
-      if (res?.relayed) {
+      const res = await relayViaLocalBroadcast(request);
+      if (res?.relayed || res?.delivered) {
         setStatusFeedback({
           ok: true,
           message: `Broadcast ACK confirmed by ${res.acks} local SignalBridge peer context(s) over channel ${res.channel}.`,
@@ -85,11 +85,11 @@ export function DeviceRelayPanel({ request, onRelayed }) {
     setBusyAction('ble');
     setStatusFeedback(null);
     try {
-      const res = await relayViaBle(request.requestId);
-      if (res?.relayed) {
+      const res = await relayViaBle(request);
+      if (res?.relayed || res?.delivered) {
         setStatusFeedback({
           ok: true,
-          message: `Web Bluetooth GATT ACK confirmed by device "${res.deviceName || 'Nearby Relay'}".`,
+          message: `Web Bluetooth GATT ACK confirmed by device "${res.deviceName || res.peerName || 'Nearby Relay'}".`,
         });
         onRelayed?.();
       } else {
@@ -114,11 +114,11 @@ export function DeviceRelayPanel({ request, onRelayed }) {
     setBusyAction('gateway');
     setStatusFeedback(null);
     try {
-      const res = await relayViaShelterGateway(request.requestId, gatewayUrl);
-      if (res?.relayed) {
+      const res = await relayViaShelterGateway(request, gatewayUrl);
+      if (res?.relayed || res?.delivered) {
         setStatusFeedback({
           ok: true,
-          message: `Shelter gateway acknowledged envelope (${res.gatewayUrl}).`,
+          message: `Shelter gateway acknowledged envelope (${res.gatewayUrl || gatewayUrl}).`,
         });
         onRelayed?.();
       } else {

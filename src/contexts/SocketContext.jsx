@@ -4,6 +4,13 @@ import { useAuth } from './AuthContext';
 import { useNetwork } from './NetworkContext';
 import { useToast } from './ToastContext';
 import { syncService } from '../services/syncService';
+import {
+  OFFLINE_NOTIF_EVENT,
+  acknowledgeOfflineNotification,
+  cacheServerNotifications,
+  listOfflineNotifications,
+  showSystemNotification,
+} from '../offline/offlineNotificationStore';
 
 const SocketContext = createContext(null);
 
@@ -13,6 +20,10 @@ function resolveSocketBaseUrl() {
     return apiEnv.replace(/\/api\/?$/, '');
   }
   return typeof window !== 'undefined' ? window.location.origin : '';
+}
+
+function isUnacknowledged(n) {
+  return !n?.acknowledgedAt && n?.deliveryStatus !== 'acknowledged';
 }
 
 export function SocketProvider({ children }) {
@@ -28,34 +39,59 @@ export function SocketProvider({ children }) {
     typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
   );
 
+  const loadLocalInbox = useCallback(async () => {
+    const items = await listOfflineNotifications();
+    setNotifications(items);
+    setUnreadCount(items.filter(isUnacknowledged).length);
+    return items;
+  }, []);
+
   const refreshNotifications = useCallback(async () => {
-    if (!user || !navigator.onLine) return;
+    if (!user || !navigator.onLine) {
+      return loadLocalInbox();
+    }
     try {
       const data = await syncService.listNotifications();
-      const items = data?.items || [];
-      setNotifications(items);
-      setUnreadCount(items.filter((n) => n.deliveryStatus !== 'acknowledged').length);
+      const serverItems = data?.items || [];
+      await cacheServerNotifications(serverItems);
+      return loadLocalInbox();
     } catch {
-      // keep silent when offline
+      return loadLocalInbox();
     }
-  }, [user]);
+  }, [user, loadLocalInbox]);
 
   const acknowledgeNotification = useCallback(
     async (notificationId) => {
+      const isLocal = String(notificationId || '').startsWith('local-');
+      if (isLocal || !navigator.onLine || !user) {
+        const localUpdated = await acknowledgeOfflineNotification(notificationId);
+        if (localUpdated) {
+          toast.info(
+            navigator.onLine
+              ? 'Local notification marked seen.'
+              : 'Notification marked seen locally while offline.'
+          );
+          return localUpdated;
+        }
+      }
+
       try {
         const updated = await syncService.acknowledgeNotification(notificationId);
-        setNotifications((prev) =>
-          prev.map((n) => (n.notificationId === notificationId ? updated : n))
-        );
-        setUnreadCount((prev) => Math.max(0, prev - 1));
+        await cacheServerNotifications([updated]);
+        await loadLocalInbox();
         toast.success('Notification receipt acknowledged.');
         return updated;
       } catch (err) {
+        const localUpdated = await acknowledgeOfflineNotification(notificationId);
+        if (localUpdated) {
+          toast.warning('Connection interrupted — receipt recorded locally in IndexedDB.');
+          return localUpdated;
+        }
         toast.error(err?.response?.data?.message || 'Unable to acknowledge notification.');
         return null;
       }
     },
-    [toast]
+    [user, loadLocalInbox, toast]
   );
 
   const enableBrowserNotifications = useCallback(async () => {
@@ -66,12 +102,27 @@ export function SocketProvider({ children }) {
     const perm = await Notification.requestPermission();
     setBrowserPerm(perm);
     if (perm === 'granted') {
-      toast.success('Live emergency alerts enabled.');
+      await showSystemNotification(
+        'SignalBridge Alerts Active',
+        'Live alerts now work both online and for offline D2D / local queue events.'
+      );
+      toast.success('Live & offline emergency alerts enabled.');
     } else {
       toast.info('Browser notification permission was not granted.');
     }
     return perm;
   }, [toast]);
+
+  useEffect(() => {
+    loadLocalInbox();
+    const onLocalUpdate = () => {
+      loadLocalInbox();
+    };
+    window.addEventListener(OFFLINE_NOTIF_EVENT, onLocalUpdate);
+    return () => {
+      window.removeEventListener(OFFLINE_NOTIF_EVENT, onLocalUpdate);
+    };
+  }, [loadLocalInbox]);
 
   useEffect(() => {
     if (!user || !isOnline) {
@@ -80,6 +131,7 @@ export function SocketProvider({ children }) {
         socketRef.current = null;
       }
       setConnected(false);
+      loadLocalInbox();
       return undefined;
     }
 
@@ -100,19 +152,15 @@ export function SocketProvider({ children }) {
       setConnected(false);
     });
 
-    socket.on('notification:new', (evt) => {
-      refreshNotifications();
+    socket.on('notification:new', async (evt) => {
+      await refreshNotifications();
       const label = evt?.isEscalation ? 'ESCALATED Incident Alert' : 'New Emergency Dispatch';
+      const body = `${evt?.category || 'Emergency'} — ${evt?.approximateLocation || 'Check dashboard'}`;
       toast.info(`${label}: ${evt?.category || 'emergency'} near ${evt?.approximateLocation || 'zone'}`);
-      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        try {
-          new Notification(`SignalBridge • ${label}`, {
-            body: `${evt?.category || 'Emergency'} — ${evt?.approximateLocation || 'Check dashboard'}`,
-          });
-        } catch {
-          // ignore blocked notification
-        }
-      }
+      await showSystemNotification(`SignalBridge • ${label}`, body, {
+        tag: evt?.notificationId || 'sb-dispatch',
+        url: '/',
+      });
     });
 
     socket.on('incident:escalated', () => {
@@ -128,7 +176,7 @@ export function SocketProvider({ children }) {
       socketRef.current = null;
       setConnected(false);
     };
-  }, [user, isOnline, refreshNotifications, toast]);
+  }, [user, isOnline, refreshNotifications, loadLocalInbox, toast]);
 
   return (
     <SocketContext.Provider

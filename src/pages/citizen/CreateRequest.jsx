@@ -38,7 +38,7 @@ const CATEGORIES = [
 export default function CreateRequest() {
   const { user } = useAuth();
   const { t } = useLanguage();
-  const { isOnline, refreshPendingCount } = useNetwork();
+  const { isOnline, refreshPendingCount, notifyOfflineSaved } = useNetwork();
   const toast = useToast();
 
   const [coords, setCoords] = useState(null);
@@ -150,6 +150,7 @@ export default function CreateRequest() {
       ...(coords ? { coordinates: coords } : {}),
     });
     await refreshPendingCount();
+    await notifyOfflineSaved(offlineRecord);
     setCreatedRecord(offlineRecord);
     setModeUsed('offline');
     toast.success('Emergency request saved locally in IndexedDB (D2D relay ready).');

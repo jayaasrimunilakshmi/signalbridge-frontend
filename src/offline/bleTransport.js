@@ -78,7 +78,9 @@ export async function sendPacketOverWebBluetooth(envelope) {
 
     return {
       delivered: acknowledged,
+      relayed: acknowledged,
       peerName: device.name || device.id || 'BLE Peer Device',
+      deviceName: device.name || device.id || 'BLE Peer Device',
       channel: 'ble_gatt',
       ackPayload: ackText,
       reason: acknowledged

@@ -2,6 +2,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { extractStructuredVoiceRequest } from '../src/features/voice-assistant/voiceParser.js';
 import { buildRelayEnvelope, validateRelayEnvelope } from '../src/offline/relayProtocol.js';
+import {
+  OFFLINE_NOTIF_EVENT,
+  recordOfflineNotification,
+  showSystemNotification,
+} from '../src/offline/offlineNotificationStore.js';
 
 describe('Frontend Voice Parser & Store-and-Forward Relay Envelope Integrity', () => {
   it('extracts emergency category and location from English and Tamil transcripts', () => {
@@ -54,5 +59,22 @@ describe('Frontend Voice Parser & Store-and-Forward Relay Envelope Integrity', (
         })
       )
     );
+  });
+
+  it('safely handles offline notification recording and system alert fallback without DOM/SW errors', async () => {
+    assert.equal(OFFLINE_NOTIF_EVENT, 'sb:notifications-updated');
+    const fired = await showSystemNotification('Test', 'Offline body');
+    assert.equal(fired, false);
+
+    const entry = await recordOfflineNotification({
+      incidentId: '42f04627-20da-4246-a144-cdb00a5c1323',
+      title: 'Offline Test Alert',
+      body: 'Saved locally in IndexedDB',
+      priority: 'high',
+      fireOsNotification: false,
+    });
+    assert.equal(entry.title, 'Offline Test Alert');
+    assert.equal(entry.isOfflineLocal, true);
+    assert.ok(String(entry.notificationId).startsWith('local-'));
   });
 });

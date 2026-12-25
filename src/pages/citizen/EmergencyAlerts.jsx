@@ -3,11 +3,14 @@ import { Bell, BellRing, Clock, MapPin, PlusCircle, ShieldAlert, WifiOff } from 
 import { syncService } from '../../services/syncService';
 import { useAuth } from '../../contexts/AuthContext';
 import { cacheEmergencyAlerts, getCachedEmergencyAlerts } from '../../offline/requestQueue';
+import { showSystemNotification } from '../../offline/offlineNotificationStore';
+import { useSocket } from '../../contexts/SocketContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { useToast } from '../../contexts/ToastContext';
 
 export default function EmergencyAlerts() {
   const { user } = useAuth();
+  const { notifications: deviceNotifications, unreadCount, acknowledgeNotification } = useSocket();
   const toast = useToast();
   const [zoneFilter, setZoneFilter] = useState('');
   const [alerts, setAlerts] = useState([]);
@@ -65,9 +68,13 @@ export default function EmergencyAlerts() {
     const perm = await Notification.requestPermission();
     setNotifStatus(perm);
     if (perm === 'granted') {
-      new Notification('SignalBridge Alerts Enabled', {
-        body: 'You will receive coordinator-approved emergency notifications when online.',
-      });
+      await showSystemNotification(
+        'SignalBridge Alerts Enabled',
+        'Live alerts now work for both online responder updates and offline D2D / local queue events.'
+      );
+      toast.success('Browser alerts enabled (works online & offline).');
+    } else {
+      toast.warning('Browser notification permission was blocked or dismissed.');
     }
   };
 
@@ -166,6 +173,46 @@ export default function EmergencyAlerts() {
           )}
         </div>
       </div>
+
+      {/* Offline & Local Device Notification Inbox (Always Available Offline) */}
+      {deviceNotifications.length > 0 && (
+        <div className="rounded-2xl border border-sky-200 bg-white p-5 shadow-card space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-sb-navy">
+              <Bell className="h-4 w-4 text-sb-blue" /> Local &amp; Synced Device Notifications ({unreadCount} unread)
+            </h2>
+          </div>
+          <div className="space-y-2">
+            {deviceNotifications.slice(0, 6).map((n) => (
+              <div
+                key={n.notificationId}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs"
+              >
+                <div>
+                  <span className="font-bold text-sb-navy">{n.title}</span>
+                  <p className="mt-0.5 text-sb-text">{n.body}</p>
+                  <p className="mt-0.5 text-[11px] text-sb-muted">
+                    {new Date(n.createdAt).toLocaleString()}
+                  </p>
+                </div>
+                {n.acknowledgedAt ? (
+                  <span className="rounded bg-emerald-100 px-2 py-1 font-bold text-emerald-800">
+                    Seen
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => acknowledgeNotification(n.notificationId)}
+                    className="rounded-lg bg-sb-navy px-2.5 py-1 font-bold text-white"
+                  >
+                    Mark Seen
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Coordinator Publish Form (Admin Only) */}
       {user?.role === 'admin' && (

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Bell,
   CheckCircle2,
   GitBranch,
   PlusCircle,
@@ -12,6 +13,7 @@ import {
 import { listOfflineRequests, removeOfflineRequest } from '../../offline/requestQueue';
 import { useNetwork } from '../../contexts/NetworkContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { useSocket } from '../../contexts/SocketContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { EmptyState } from '../../components/common/EmptyState';
@@ -24,6 +26,13 @@ export default function OfflineRequests() {
   const toast = useToast();
   const { isOnline, syncing, triggerSync, lastSyncSummary, lastSyncError, refreshPendingCount } =
     useNetwork();
+  const {
+    notifications,
+    unreadCount,
+    browserPerm,
+    acknowledgeNotification,
+    enableBrowserNotifications,
+  } = useSocket();
 
   const [items, setItems] = useState([]);
   const [selectedForRelay, setSelectedForRelay] = useState(null);
@@ -114,6 +123,59 @@ export default function OfflineRequests() {
       )}
 
       {selectedForRelay && <DeviceRelayPanel request={selectedForRelay} onRelayed={load} />}
+
+      {/* Persistent Offline & Local Relay Notifications */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 text-sm font-bold text-sb-navy">
+              <Bell className="h-4 w-4 text-sb-blue" /> Offline &amp; D2D Relay Notifications ({unreadCount} unread)
+            </h2>
+            <p className="text-xs text-sb-muted">
+              Persisted locally in IndexedDB — tracks offline SOS saves, peer Broadcast/BLE/Gateway ACKs, and network drops.
+            </p>
+          </div>
+          {browserPerm !== 'granted' && browserPerm !== 'unsupported' && (
+            <button
+              type="button"
+              onClick={enableBrowserNotifications}
+              className="rounded-xl bg-sb-navy px-3 py-1.5 text-xs font-bold text-white hover:bg-sb-midnight"
+            >
+              Enable Browser Notifications
+            </button>
+          )}
+        </div>
+        {notifications.length === 0 ? (
+          <p className="mt-2.5 text-xs text-sb-muted">No offline or relay notifications recorded yet.</p>
+        ) : (
+          <div className="mt-3 space-y-2">
+            {notifications.slice(0, 5).map((n) => (
+              <div
+                key={n.notificationId}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+              >
+                <div>
+                  <strong className="text-sb-navy">{n.title}:</strong> {n.body}
+                  <span className="ml-2 text-[10px] text-sb-muted">
+                    ({new Date(n.createdAt).toLocaleString()})
+                  </span>
+                </div>
+                {n.acknowledgedAt ? (
+                  <span className="font-bold text-sb-success">Seen</span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => acknowledgeNotification(n.notificationId)}
+                    className="rounded-lg bg-sb-navy px-2.5 py-1 text-[11px] font-bold text-white"
+                  >
+                    Mark Seen
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {items.length === 0 ? (
         <EmptyState

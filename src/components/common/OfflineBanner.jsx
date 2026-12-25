@@ -1,18 +1,21 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { RefreshCw, Wifi, WifiOff } from 'lucide-react';
+import { Bell, RefreshCw, Wifi, WifiOff } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNetwork } from '../../contexts/NetworkContext';
+import { useSocket } from '../../contexts/SocketContext';
 
 export function OfflineBanner({ className = '' }) {
   const { user } = useAuth();
   const { isOnline, pendingCount, syncing, triggerSync } = useNetwork();
+  const { notifications, unreadCount, browserPerm, enableBrowserNotifications } = useSocket();
 
   if (isOnline && pendingCount === 0) {
     return null;
   }
 
   if (!isOnline) {
+    const latestOfflineAlert = notifications[0];
     return (
       <div
         role="region"
@@ -25,9 +28,19 @@ export function OfflineBanner({ className = '' }) {
             <span>
               Offline Mode Active — New SOS requests save locally in IndexedDB and stay ready for store-and-forward D2D relay or auto-sync when connectivity returns.
               {pendingCount > 0 ? ` (${pendingCount} saved locally)` : ''}
+              {unreadCount > 0 ? ` • ${unreadCount} local alert(s)` : ''}
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {browserPerm !== 'granted' && browserPerm !== 'unsupported' && (
+              <button
+                type="button"
+                onClick={enableBrowserNotifications}
+                className="inline-flex items-center gap-1 rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
+              >
+                <Bell className="h-3 w-3 text-sb-amber" /> Enable Offline Alerts
+              </button>
+            )}
             <Link
               to="/citizen/create"
               className="rounded-lg bg-sb-navy px-2.5 py-1 text-[11px] font-bold text-white hover:bg-sb-midnight"
@@ -42,6 +55,16 @@ export function OfflineBanner({ className = '' }) {
             </Link>
           </div>
         </div>
+        {latestOfflineAlert && (
+          <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-amber-200/80 pt-1 text-[11px] text-amber-900">
+            <span className="truncate">
+              <strong>Latest Notification:</strong> {latestOfflineAlert.title} — {latestOfflineAlert.body}
+            </span>
+            <Link to="/citizen/emergency-alerts" className="shrink-0 font-bold underline">
+              View Alerts
+            </Link>
+          </div>
+        )}
       </div>
     );
   }
