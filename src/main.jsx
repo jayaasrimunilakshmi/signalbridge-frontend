@@ -7,9 +7,12 @@ import './styles/index.css';
 if ('serviceWorker' in navigator) {
   if (import.meta.env.PROD) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {
-        // Service worker registration failure should never block app startup
-      });
+      navigator.serviceWorker
+        .register('/sw.js')
+        .then((reg) => reg.update().catch(() => {}))
+        .catch(() => {
+          // Service worker registration failure should never block app startup
+        });
     });
   } else {
     // In dev mode, ensure any previously installed cache-first SW does not serve stale Vite HMR chunks

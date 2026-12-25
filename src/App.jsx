@@ -65,6 +65,30 @@ import ResourceIntelligence from './pages/admin/ResourceIntelligence';
 import SmartDispatch from './pages/admin/SmartDispatch';
 import Predictions from './pages/admin/Predictions';
 
+function getRoleDashboardPath(role) {
+  if (role === 'admin') return '/admin';
+  if (role === 'volunteer') return '/volunteer';
+  if (role === 'police') return '/police';
+  if (role === 'ambulance') return '/ambulance';
+  if (role === 'rescue') return '/rescue';
+  return '/citizen';
+}
+
+function DashboardRedirect() {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-sb-blue border-t-transparent" />
+      </div>
+    );
+  }
+  if (!user) {
+    return <Navigate to="/login" state={{ from: { pathname: '/dashboard' } }} replace />;
+  }
+  return <Navigate to={getRoleDashboardPath(user.role)} replace />;
+}
+
 /**
  * Allows offline-first tools (/citizen/create, /citizen/offline, /citizen/relay-network)
  * to use DashboardLayout when signed in, or PublicLayout when offline/unauthenticated.
@@ -97,6 +121,9 @@ export default function App() {
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
                   </Route>
+
+                  {/* Role-Aware Unified Dashboard Entry */}
+                  <Route path="/dashboard" element={<DashboardRedirect />} />
 
                   {/* Offline-Capable Citizen & D2D Relay Routes (Works Authenticated or Offline Guest) */}
                   <Route element={<AdaptiveOfflineShell />}>

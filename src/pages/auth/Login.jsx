@@ -38,7 +38,7 @@ export default function Login() {
   };
 
   const isRouteAllowedForRole = (path, role) => {
-    if (!path || path === '/login' || path === '/register') return false;
+    if (!path || path === '/login' || path === '/register' || path === '/dashboard') return false;
     if (path.startsWith('/admin')) return role === 'admin';
     if (path.startsWith('/volunteer')) return ['volunteer', 'police', 'ambulance', 'rescue'].includes(role);
     if (path.startsWith('/police')) return role === 'police';
