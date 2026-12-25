@@ -7,13 +7,28 @@ const passwordRule = z
   .regex(/[a-z]/, 'Must include a lowercase letter')
   .regex(/[0-9]/, 'Must include a number');
 
+const phoneRule = z
+  .string()
+  .trim()
+  .max(25, 'Phone number must not exceed 25 characters')
+  .refine(
+    (val) => {
+      if (!val) return true;
+      const digits = val.replace(/\D/g, '');
+      return /^\+?[0-9\s().-]+$/.test(val) && digits.length >= 7 && digits.length <= 15;
+    },
+    { message: 'Enter a valid phone number (7–15 digits)' }
+  )
+  .optional()
+  .default('');
+
 export const registerFormSchema = z
   .object({
     name: z.string().trim().min(2, 'Full name is required (min 2 characters)').max(100),
     email: z.string().trim().email('Enter a valid email address'),
-    phone: z.string().trim().max(25).optional().default(''),
+    phone: phoneRule,
     password: passwordRule,
-    confirmPassword: z.string(),
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
     preferredLanguage: z.enum(['en', 'ta']).default('en'),
     role: z.enum(['citizen', 'volunteer', 'police', 'ambulance', 'rescue']),
     serviceArea: z.string().trim().max(120).optional().default(''),

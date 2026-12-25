@@ -12,6 +12,7 @@ import {
 import { useNetwork } from '../../contexts/NetworkContext';
 import { StatusBadge } from '../common/StatusBadge';
 import { DELIVERY_STATES } from '../../offline/requestQueue';
+import { API_BASE_URL } from '../../config/apiConfig';
 
 const DELIVERY_STAGES = [
   { key: DELIVERY_STATES.SAVED_LOCALLY, label: 'Saved Locally' },
@@ -32,7 +33,7 @@ export function DeviceRelayPanel({ request, onRelayed }) {
   } = useNetwork();
 
   const [gatewayUrl, setGatewayUrl] = useState(
-    () => (typeof window !== 'undefined' ? `${window.location.origin}/api/relay/gateway` : '')
+    () => (API_BASE_URL ? `${API_BASE_URL}/relay/gateway` : '')
   );
   const [busyAction, setBusyAction] = useState('');
   const [statusFeedback, setStatusFeedback] = useState(null);

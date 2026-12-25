@@ -13,15 +13,9 @@ import {
   showSystemNotification,
 } from '../offline/offlineNotificationStore';
 
-const SocketContext = createContext(null);
+import { SOCKET_BASE_URL } from '../config/apiConfig';
 
-function resolveSocketBaseUrl() {
-  const apiEnv = import.meta.env.VITE_API_BASE_URL || '';
-  if (apiEnv.startsWith('http')) {
-    return apiEnv.replace(/\/api\/?$/, '');
-  }
-  return typeof window !== 'undefined' ? window.location.origin : '';
-}
+const SocketContext = createContext(null);
 
 function isUnacknowledged(n) {
   return !n?.acknowledgedAt && n?.deliveryStatus !== 'acknowledged';
@@ -158,7 +152,7 @@ export function SocketProvider({ children }) {
 
     refreshNotifications();
 
-    const socket = io(resolveSocketBaseUrl(), {
+    const socket = io(SOCKET_BASE_URL, {
       withCredentials: true,
       transports: ['websocket', 'polling'],
       reconnectionAttempts: 8,

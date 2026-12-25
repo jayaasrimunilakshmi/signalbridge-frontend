@@ -1,4 +1,4 @@
-const CACHE_NAME = 'signalbridge-shell-v2';
+const CACHE_NAME = 'signalbridge-shell-v3';
 const APP_SHELL_URLS = ['/', '/index.html', '/manifest.json', '/icons/icon.svg'];
 const DEV_BYPASS_PREFIXES = ['/src/', '/node_modules/', '/@vite/', '/@react-refresh', '/@fs/', '/@id/'];
 
@@ -22,10 +22,12 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Never cache API calls, non-GET requests, or Vite development/HMR module requests
+  // Never intercept cross-origin requests (Render API, Socket.IO, S3) or API / dev HMR calls
   if (
     request.method !== 'GET' ||
+    url.origin !== self.location.origin ||
     url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/socket.io/') ||
     DEV_BYPASS_PREFIXES.some((prefix) => url.pathname.startsWith(prefix)) ||
     url.searchParams.has('v') ||
     url.searchParams.has('t')
@@ -33,13 +35,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation requests: network first, fallback to cached SPA index.html for offline routing
+  // Navigation requests: network first; never poison cached /index.html with 404/5xx error pages
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
-        .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone)).catch(() => {});
+        .then(async (response) => {
+          const contentType = response.headers.get('content-type') || '';
+          if (response.ok && contentType.includes('text/html')) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone)).catch(() => {});
+            return response;
+          }
+          if (response.status === 404) {
+            const cachedShell = await caches.match('/index.html');
+            if (cachedShell) return cachedShell;
+            const indexResp = await fetch('/index.html').catch(() => null);
+            if (indexResp && indexResp.ok) {
+              const idxClone = indexResp.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', idxClone)).catch(() => {});
+              return indexResp;
+            }
+          }
           return response;
         })
         .catch(() => caches.match('/index.html'))
@@ -47,25 +63,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Built static assets: cache first only for production assets and icons
+  // Built static assets: cache first only for verified HTTP 200 same-origin production assets
   if (
-    url.origin === self.location.origin &&
-    (url.pathname.startsWith('/assets/') ||
-      url.pathname.startsWith('/icons/') ||
-      url.pathname === '/manifest.json')
+    url.pathname.startsWith('/assets/') ||
+    url.pathname.startsWith('/icons/') ||
+    url.pathname === '/manifest.json' ||
+    url.pathname === '/favicon.ico'
   ) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;
-        return fetch(request)
-          .then((response) => {
-            if (response && response.status === 200) {
-              const clone = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => {});
-            }
-            return response;
-          })
-          .catch(() => caches.match('/index.html'));
+        return fetch(request).then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => {});
+          }
+          return response;
+        });
       })
     );
   }

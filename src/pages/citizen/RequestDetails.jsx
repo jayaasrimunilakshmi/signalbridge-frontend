@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Download, MapPin } from 'lucide-react';
-import api from '../../services/api';
+import { API_ORIGIN } from '../../config/apiConfig';
 import { requestService } from '../../services/requestService';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { DeviceRelayPanel } from '../../components/relay/DeviceRelayPanel';
@@ -25,9 +25,8 @@ export default function RequestDetails() {
     try {
       const info = await requestService.getAttachmentDownloadUrl(requestId, key);
       let targetUrl = info.url;
-      if (targetUrl.startsWith('/api/') && /^https?:\/\//i.test(api.defaults.baseURL || '')) {
-        const originBase = api.defaults.baseURL.replace(/\/api\/?$/, '');
-        targetUrl = `${originBase}${targetUrl}`;
+      if (targetUrl.startsWith('/api/') && /^https?:\/\//i.test(API_ORIGIN || '')) {
+        targetUrl = `${API_ORIGIN}${targetUrl}`;
       }
       window.open(targetUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {

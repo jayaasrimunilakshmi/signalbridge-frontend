@@ -11,6 +11,7 @@ import {
 } from '../src/offline/offlineNotificationStore.js';
 import { getOfflineDb } from '../src/offline/database.js';
 import { getDeviceRelayAlias } from '../src/offline/deviceIdentity.js';
+import { extractApiErrorMessage, resolveApiBaseUrl } from '../src/config/apiConfig.js';
 
 describe('Frontend Voice Parser & Store-and-Forward Relay Envelope Integrity', () => {
   it('extracts emergency category and location from English and Tamil transcripts', () => {
@@ -92,5 +93,27 @@ describe('Frontend Voice Parser & Store-and-Forward Relay Envelope Integrity', (
     const acked = await acknowledgeOfflineNotification(entry.notificationId);
     assert.ok(acked?.acknowledgedAt);
     assert.equal(acked.deliveryStatus, 'acknowledged');
+  });
+
+  it('resolves consistent API URL and extracts detailed backend validation errors without generic fallback', () => {
+    assert.equal(resolveApiBaseUrl(), '/api');
+    const detailMsg = extractApiErrorMessage({
+      response: {
+        status: 400,
+        data: {
+          message: 'Validation failed.',
+          details: [{ path: 'phone', message: 'Please enter a valid phone number (7 to 15 digits).' }],
+        },
+      },
+    });
+    assert.equal(detailMsg, 'Please enter a valid phone number (7 to 15 digits).');
+
+    const conflictMsg = extractApiErrorMessage({
+      response: {
+        status: 409,
+        data: { message: 'An account with this email address already exists.' },
+      },
+    });
+    assert.equal(conflictMsg, 'An account with this email address already exists.');
   });
 });
