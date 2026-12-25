@@ -36,6 +36,12 @@ const InteractiveRelayDemo = lazy(() => import('../../components/landing/Interac
 const VerifiedArchitectureDiagram = lazy(() =>
   import('../../components/landing/VerifiedArchitectureDiagram')
 );
+const ProductScreenshotsShowcase = lazy(() =>
+  import('../../components/landing/ProductScreenshotsShowcase')
+);
+const DocumentaryMediaCredits = lazy(() =>
+  import('../../components/landing/DocumentaryMediaCredits')
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -560,6 +566,28 @@ export default function Landing() {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* Real App Screenshots in Phone & Laptop Frames */}
+      <section className="border-t border-slate-200 bg-white py-12">
+        <div className="w-full px-2 sm:px-4">
+          <Suspense
+            fallback={<div className="h-96 w-full animate-pulse rounded-3xl bg-slate-100" />}
+          >
+            <ProductScreenshotsShowcase />
+          </Suspense>
+        </div>
+      </section>
+
+      {/* Freely Licensed Documentary Photos & Attribution Credits */}
+      <section className="border-t border-slate-200 bg-sb-bg py-12">
+        <div className="w-full px-2 sm:px-4">
+          <Suspense
+            fallback={<div className="h-96 w-full animate-pulse rounded-3xl bg-slate-200" />}
+          >
+            <DocumentaryMediaCredits />
+          </Suspense>
         </div>
       </section>
 
