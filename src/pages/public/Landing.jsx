@@ -46,12 +46,6 @@ const LiveNetworkTopology = lazy(() =>
 const VerifiedArchitectureDiagram = lazy(() =>
   import('../../components/landing/VerifiedArchitectureDiagram')
 );
-const ProductScreenshotsShowcase = lazy(() =>
-  import('../../components/landing/ProductScreenshotsShowcase')
-);
-const DocumentaryMediaCredits = lazy(() =>
-  import('../../components/landing/DocumentaryMediaCredits')
-);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -880,23 +874,6 @@ export default function Landing() {
               <ShieldCheck className="h-4 w-4" /> Security & Infrastructure Docs →
             </Link>
           </div>
-        </div>
-      </section>
-
-      {/* 8. Preserved Genuine App Proof & Freely Licensed Documentary Evidence */}
-      <section className="border-t border-slate-200 bg-white py-14 text-sb-text">
-        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-          <Suspense fallback={<div className="h-96 w-full animate-pulse rounded-3xl bg-slate-100" />}>
-            <ProductScreenshotsShowcase />
-          </Suspense>
-        </div>
-      </section>
-
-      <section className="border-t border-slate-200 bg-sb-bg py-14 text-sb-text">
-        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-          <Suspense fallback={<div className="h-96 w-full animate-pulse rounded-3xl bg-slate-200" />}>
-            <DocumentaryMediaCredits />
-          </Suspense>
         </div>
       </section>
     </div>
